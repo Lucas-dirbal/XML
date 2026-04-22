@@ -1,0 +1,10 @@
+{
+  "name": "xml-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monitor web em Node para o processo de envio mensal de XML",
+  "main": "monitor.js",
+  "scripts": {
+    "start": "node monitor.js"
+  }
+}

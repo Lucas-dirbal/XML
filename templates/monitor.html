@@ -1,0 +1,2986 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor de XML</title>
+  <link rel="stylesheet" href="/static/monitor.css">
+  <link rel="website icon" type="png" href="../static/images.png">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Monitor Operacional</p>
+        <h1>Analise mensal de XML</h1>
+        <p class="hero-text">Acompanhe o andamento do mes, veja empresas liberadas ou bloqueadas e gere os relatorios sem sair desta tela.</p>
+      </div>
+      <div class="hero-side">
+        <div class="access-card">
+          <span class="access-label">Acesso pela rede</span>
+          <strong id="access-url">Carregando...</strong>
+          <span class="access-help">Compartilhe esse endereco com quem precisa acompanhar.</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel global-progress-panel">
+      <div class="global-progress-head">
+        <div class="global-progress-copy">
+          <span class="panel-kicker">Progresso Geral</span>
+          <strong id="global-progress-title" class="global-progress-title">Aguardando inicio do fluxo</strong>
+        </div>
+        <div class="global-progress-meta">
+          <span id="global-progress-badge" class="status-badge status-neutral">Aguardando</span>
+          <strong id="global-progress-percent">0.0%</strong>
+          <span id="global-progress-count" class="runtime-hint">Sem atividade</span>
+        </div>
+      </div>
+      <div class="progress-bar global-progress-bar">
+        <div id="global-progress-fill" class="progress-fill global-progress-fill"></div>
+      </div>
+      <p id="global-progress-status" class="progress-status global-progress-status">O monitor vai mostrar aqui a etapa atual do processo.</p>
+    </section>
+
+    <main class="dashboard">
+      <section class="panel panel-backup-launch">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Portal de backup</p>
+            <h2>Verificar backup do mes</h2>
+            <span id="backup-process-badge" class="status-badge status-neutral">Aguardando</span>
+          </div>
+          <div class="control-stack">
+            <span id="backup-process-runtime" class="runtime-hint">Clique em Iniciar para informar as credenciais no popup</span>
+            <div class="panel-note panel-note-strong">O fluxo continua sozinho depois do download.</div>
+          </div>
+        </div>
+
+        <div class="backup-auth-grid">
+          <div class="backup-launch-actions">
+            <button id="start-backups-btn" class="action-button" type="button">Iniciar</button>
+            <button id="stop-backups-btn" class="action-button action-button-stop" type="button">Parar verificacao</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Controle de envios</p>
+            <h2>Controle de envios</h2>
+          </div>
+          <div id="controle-envios-resumo" class="panel-note panel-note-info">
+            Consulta do BD interno e ajuste manual quando necessario.
+          </div>
+        </div>
+        <div id="controle-envios-meta" class="email-test-meta">
+          <article class="email-test-card">
+            <span class="email-test-label">BD interno</span>
+            <strong>processo/monitor_data/controle_envios_xml.db</strong>
+            <span class="subline">Esse banco guarda quem ja foi enviado no mes atual.</span>
+          </article>
+          <article class="email-test-card">
+            <span class="email-test-label">Origem automatica</span>
+            <strong>Gerenciador e Monitor</strong>
+            <span class="subline">O monitor sincroniza os envios do gerenciador e grava os envios feitos por ele.</span>
+          </article>
+          <article class="email-test-card">
+            <span class="email-test-label">Registro manual</span>
+            <strong>Popup Verificar backup do mes</strong>
+            <span class="subline">Selecione a empresa e use os botoes Registrar envio manual ou Remover manual.</span>
+          </article>
+        </div>
+        <div class="email-test-actions controle-envios-actions">
+          <a id="controle-envios-open-btn" class="action-button control-link-button" href="/controle-envios">
+            Abrir tela de controle
+          </a>
+          <span class="runtime-hint">Consulta e marcacao manual de envios.</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Backup do mes</p>
+            <h2>Empresas sem backup no mes atual</h2>
+          </div>
+          <div id="backup-mes-resumo" class="panel-note">Aguardando verificacao do portal.</div>
+        </div>
+        <div class="progress-wrap backup-progress-wrap">
+          <div class="progress-bar backup-progress-bar">
+            <div id="backup-progress-fill" class="progress-fill backup-progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <strong id="backup-progress-percent">0.0%</strong>
+            <span id="backup-progress-count">0/0 empresas</span>
+          </div>
+        </div>
+        <p id="backup-progress-status" class="progress-status backup-progress-status">
+          Aguardando verificacao do portal.
+        </p>
+        <div id="backup-mes-list" class="chip-grid">
+          <div class="list-placeholder">Execute a verificacao do portal para carregar essa lista.</div>
+        </div>
+      </section>
+
+      <section class="panel panel-progress">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Execucao atual</p>
+            <h2>Status do processamento</h2>
+            <span id="status-badge" class="status-badge status-neutral">Aguardando</span>
+          </div>
+          <div class="control-stack">
+            <div class="control-actions">
+              <button id="start-process-btn" class="action-button" type="button">Iniciar processamento</button>
+              <button id="stop-process-btn" class="action-button action-button-stop" type="button">Parar processamento</button>
+              <button id="clear-records-btn" class="action-button action-button-danger" type="button">Limpar registros</button>
+            </div>
+            <span id="process-runtime" class="runtime-hint">Aguardando comando</span>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <strong id="progress-percent">0%</strong>
+            <span id="progress-count">0/0 etapas</span>
+          </div>
+        </div>
+        <p id="progress-status" class="progress-status">Sem atividade.</p>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <span class="timeline-label">Mensagem</span>
+            <strong id="mensagem">Aguardando primeira execucao</strong>
+          </div>
+          <div class="timeline-grid">
+            <div class="timeline-item">
+              <span class="timeline-label">Periodo</span>
+              <strong id="periodo">-</strong>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-label">Iniciado em</span>
+              <strong id="iniciado-em">-</strong>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-label">Atualizado em</span>
+              <strong id="atualizado-em">-</strong>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-label">Finalizado em</span>
+              <strong id="finalizado-em">-</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="metric-card">
+          <span class="metric-label">Bases encontradas</span>
+          <strong id="metric-bases-encontradas">0</strong>
+        </article>
+        <article class="metric-card">
+          <span class="metric-label">Bases processadas</span>
+          <strong id="metric-bases-processadas">0</strong>
+        </article>
+        <article class="metric-card metric-card-good">
+          <span class="metric-label">Bases aptas</span>
+          <strong id="metric-bases-aptas">0</strong>
+        </article>
+        <article class="metric-card metric-card-warn">
+          <span class="metric-label">Bases bloqueadas</span>
+          <strong id="metric-bases-bloqueadas">0</strong>
+        </article>
+        <article class="metric-card metric-card-soft">
+          <span class="metric-label">Sem e-mail</span>
+          <strong id="metric-bases-sem-email">0</strong>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Bloqueios</p>
+            <h2>Empresas que nao podem enviar</h2>
+          </div>
+          <div id="bloqueios-resumo" class="panel-note">Nenhuma empresa bloqueada.</div>
+        </div>
+        <div id="bloqueios-list" class="chip-grid">
+          <div class="list-placeholder">Nenhuma empresa bloqueada.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Liberadas</p>
+            <h2>Empresas que podem enviar</h2>
+          </div>
+          <div id="liberadas-resumo" class="panel-note">Nenhuma empresa liberada.</div>
+        </div>
+        <div id="liberadas-list" class="chip-grid">
+          <div class="list-placeholder">Nenhuma empresa liberada.</div>
+        </div>
+      </section>
+
+      <section class="panel panel-email-test">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Contabilidade</p>
+            <h2>Enviar por e-mail para a contabilidade</h2>
+          </div>
+          <div id="email-contabilidade-resumo" class="panel-note">
+            Aguardando uma empresa liberada para preparar o envio.
+          </div>
+        </div>
+        <div class="email-test-grid">
+          <div id="email-contabilidade-meta" class="email-test-meta">
+            <div class="list-placeholder">Nenhum pacote preparado ainda.</div>
+          </div>
+          <div class="email-test-actions">
+            <button id="send-accounting-email-btn" class="action-button" type="button">
+              Enviar e-mail para a contabilidade
+            </button>
+            <span id="email-contabilidade-runtime" class="runtime-hint">
+              No fluxo automatico esse envio acontece sozinho.
+            </span>
+            <div class="panel-note panel-note-strong">
+              Use este botao apenas para reenvio manual.
+            </div>
+          </div>
+        </div>
+        <div id="email-contabilidade-files" class="file-grid">
+          <div class="list-placeholder">Nenhum pacote gerado ainda.</div>
+        </div>
+      </section>
+
+      <section class="layout-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Saidas</p>
+              <h2>Arquivos gerados</h2>
+            </div>
+          </div>
+          <div id="files-list" class="file-grid">
+            <div class="list-placeholder">Nenhum arquivo gerado ainda.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Resultados</p>
+              <h2>Decisao por empresa</h2>
+            </div>
+          </div>
+          <div id="envios" class="list-placeholder">Nenhum resultado registrado ainda.</div>
+        </section>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Bases</p>
+            <h2>Resumo por empresa</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Base</th>
+                <th>Empresa</th>
+                <th>E-mail contador</th>
+                <th>Detalhes</th>
+                <th>Acao</th>
+              </tr>
+            </thead>
+            <tbody id="bases-body">
+              <tr><td colspan="5" class="empty-row">Nenhuma base analisada ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="help-assistant-root">
+    <button
+      id="help-assistant-toggle"
+      class="help-assistant-toggle"
+      type="button"
+      aria-label="Abrir ajuda do sistema"
+      aria-controls="help-assistant-panel"
+      aria-expanded="false"
+    >
+      ?
+    </button>
+    <aside id="help-assistant-panel" class="help-assistant-panel hidden" aria-hidden="true">
+      <div class="help-assistant-shell">
+        <div class="help-assistant-head">
+          <div>
+            <p class="panel-kicker">Ajuda</p>
+            <h2>Assistente rapido</h2>
+          </div>
+          <button id="help-assistant-close" class="ghost-button help-assistant-close" type="button">Fechar</button>
+        </div>
+
+        <div class="help-assistant-body">
+          <div id="help-live-status" class="help-live-status">
+            Aguardando status do monitor.
+          </div>
+          <section class="help-assistant-chat">
+            <div class="help-chat-head">
+              <strong>Ajuda rapida</strong>
+              <span class="subline">Pergunte ou toque em um atalho.</span>
+            </div>
+            <div id="help-chat-suggestions" class="help-chat-suggestions"></div>
+            <div id="help-chat-messages" class="help-chat-messages" aria-live="polite"></div>
+            <form id="help-chat-form" class="help-chat-form">
+              <input
+                id="help-chat-input"
+                class="field-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Digite sua duvida"
+              >
+              <button id="help-chat-send" class="action-button" type="submit">Perguntar</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="welcome-tutorial-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card modal-card-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-tutorial-title">
+      <p class="panel-kicker">Bem-vindo</p>
+      <h2 id="welcome-tutorial-title">Deseja receber um tutorial?</h2>
+      <p class="modal-text">Posso abrir um guia rapido com o passo a passo para usar o monitor de XML.</p>
+      <div class="modal-actions">
+        <button id="welcome-tutorial-no-btn" class="ghost-button" type="button">Agora nao</button>
+        <button id="welcome-tutorial-yes-btn" class="action-button" type="button">Sim, mostrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <p class="panel-kicker">Confirmacao</p>
+      <h2 id="confirm-title">Confirmar acao</h2>
+      <p id="confirm-text" class="modal-text">Revise a acao antes de continuar.</p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="ghost-button" type="button">Cancelar</button>
+        <button id="confirm-action-btn" class="danger-button" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="backup-preview-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="backup-preview-title">
+      <p class="panel-kicker">Verificacao do backup do mes</p>
+      <h2 id="backup-preview-title">Empresas da verificacao</h2>
+      <p id="backup-preview-text" class="modal-text">Informe as credenciais do portal, confira as empresas selecionadas e inicie a verificacao. Quando o download terminar, o sistema continua com o processamento, o envio para o contador e o registro no Gerenciador.</p>
+      <div class="backup-auth-grid modal-field-card">
+        <label class="field-card" for="backup-modal-login">
+          <span class="field-label">Login do portal</span>
+          <input id="backup-modal-login" class="field-input" type="text" autocomplete="username" placeholder="Digite o login do portal">
+        </label>
+        <label class="field-card" for="backup-modal-password">
+          <span class="field-label">Senha do portal</span>
+          <input id="backup-modal-password" class="field-input" type="password" autocomplete="current-password" placeholder="Digite a senha do portal">
+        </label>
+      </div>
+      <div id="backup-preview-credentials-note" class="modal-note hidden"></div>
+      <div id="backup-preview-meta" class="modal-meta"></div>
+      <div class="backup-preview-extra-grid modal-field-card">
+        <label class="field-card" for="backup-preview-extra-code">
+          <span class="field-label">Verificar empresa nao listada</span>
+          <input
+            id="backup-preview-extra-code"
+            class="field-input"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="20"
+            placeholder="Digite apenas numeros"
+            autocomplete="off"
+          >
+        </label>
+        <button id="backup-preview-extra-add-btn" class="ghost-button" type="button">Adicionar empresa</button>
+      </div>
+      <div id="backup-preview-extra-note" class="modal-note hidden"></div>
+      <div class="table-wrap modal-table-wrap">
+        <table class="modal-grid-table">
+          <thead>
+            <tr>
+              <th class="checkbox-cell">
+                <input id="backup-preview-select-all" type="checkbox" checked aria-label="Selecionar todas as empresas">
+              </th>
+              <th>Codigo</th>
+              <th>Empresa</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="backup-preview-body">
+            <tr><td colspan="4" class="empty-row">Carregando empresas...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-note">
+        Se alguma empresa ja foi enviada fora do monitor, selecione na grade e use <strong>Registrar envio manual</strong>. Se precisar desfazer um lancamento manual, use <strong>Remover manual</strong>.
+      </div>
+      <div id="backup-preview-missing" class="modal-note hidden"></div>
+      <div class="modal-actions">
+        <button id="backup-preview-cancel-btn" class="ghost-button" type="button">Cancelar</button>
+        <button id="backup-preview-remove-manual-btn" class="ghost-button" type="button">Remover manual</button>
+        <button id="backup-preview-manual-btn" class="ghost-button" type="button">Registrar envio manual</button>
+        <button id="backup-preview-start-btn" class="warn-button" type="button">Iniciar verificacao</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resumo-detalhes-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card modal-card-details" role="dialog" aria-modal="true" aria-labelledby="resumo-detalhes-title">
+      <p class="panel-kicker">Resumo da empresa</p>
+      <h2 id="resumo-detalhes-title">Detalhes fiscais</h2>
+      <p id="resumo-detalhes-text" class="modal-text">Consulte os totais de NFe e NFCe da empresa selecionada.</p>
+      <div id="resumo-detalhes-meta" class="modal-meta"></div>
+      <div class="details-grid">
+        <article class="detail-card">
+          <span class="detail-card-title">NFe</span>
+          <div class="detail-stats">
+            <div class="detail-stat">
+              <span>Autorizadas</span>
+              <strong id="resumo-detalhes-nfe-autorizadas">0</strong>
+            </div>
+            <div class="detail-stat">
+              <span>Canceladas</span>
+              <strong id="resumo-detalhes-nfe-canceladas">0</strong>
+            </div>
+            <div class="detail-stat">
+              <span>Digitacao</span>
+              <strong id="resumo-detalhes-nfe-digitacao">0</strong>
+            </div>
+          </div>
+        </article>
+        <article class="detail-card">
+          <span class="detail-card-title">NFCe</span>
+          <div class="detail-stats">
+            <div class="detail-stat">
+              <span>Autorizadas</span>
+              <strong id="resumo-detalhes-nfce-autorizadas">0</strong>
+            </div>
+            <div class="detail-stat">
+              <span>Canceladas</span>
+              <strong id="resumo-detalhes-nfce-canceladas">0</strong>
+            </div>
+            <div class="detail-stat">
+              <span>Digitacao</span>
+              <strong id="resumo-detalhes-nfce-digitacao">0</strong>
+            </div>
+            <div class="detail-stat">
+              <span>Aguardando</span>
+              <strong id="resumo-detalhes-nfce-aguardando">0</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="modal-actions">
+        <button id="resumo-detalhes-close-btn" class="ghost-button" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="email-contabilidade-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card modal-card-email" role="dialog" aria-modal="true" aria-labelledby="email-contabilidade-title">
+      <p class="panel-kicker">Contabilidade</p>
+      <h2 id="email-contabilidade-title">Selecionar empresas para envio</h2>
+      <p id="email-contabilidade-text" class="modal-text">
+        Escolha quais empresas liberadas devem ter o pacote enviado com os documentos configurados no gerenciador para o e-mail do contador cadastrado.
+      </p>
+      <div id="email-contabilidade-meta-modal" class="modal-meta"></div>
+      <div class="table-wrap modal-table-wrap">
+        <table class="modal-grid-table">
+          <thead>
+            <tr>
+              <th class="checkbox-cell">
+                <input id="email-contabilidade-select-all" type="checkbox" checked aria-label="Selecionar todas as empresas para envio da contabilidade">
+              </th>
+              <th>Codigo</th>
+              <th>Empresa</th>
+              <th>E-mail contador</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="email-contabilidade-body">
+            <tr><td colspan="5" class="empty-row">Nenhuma empresa liberada para envio.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="email-contabilidade-note" class="modal-note hidden"></div>
+      <div class="modal-actions">
+        <button id="email-contabilidade-cancel-btn" class="ghost-button" type="button">Cancelar</button>
+        <button id="email-contabilidade-start-btn" class="warn-button" type="button">Enviar selecionadas</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILE_LABELS = {
+      relatorio_txt: "Relatorio consolidado TXT",
+      relatorio_xlsx: "Planilha consolidada XLSX",
+      relatorio_pdf: "Relatorio consolidado PDF",
+      relatorio_zip: "Pacote ZIP",
+    };
+    const HELP_ASSISTANT_SUGGESTIONS = [
+      "Como iniciar?",
+      "Ver bloqueios",
+      "Status atual"
+    ];
+    const TUTORIAL_WELCOME_STORAGE_KEY = "monitor_xml_tutorial_welcome_shown_v1";
+    let confirmActionHandler = null;
+    let backupPreviewData = null;
+    let backupPreviewExtraCodes = new Set();
+    let resumoBasesAtuais = [];
+    let emailContabilidadeBloqueado = false;
+    let emailContabilidadeLiberadas = 0;
+    let emailContabilidadeEmpresasDisponiveis = [];
+    let emailContabilidadeSolicitando = false;
+    let emailContabilidadeStatusAtual = null;
+    let emailContabilidadeDestinoPadrao = "Contador de cada empresa";
+    let backupCredentialsConfigured = false;
+    let helpAssistantStatusSnapshot = null;
+    let helpAssistantMetaSnapshot = null;
+    let helpAssistantBootstrapped = false;
+    let autoClearCheckedOnLoad = false;
+
+    function gerarIdCheckboxBackup(codigo) {
+      return `backup-check-${String(codigo || "").replaceAll(/[^0-9A-Za-z_-]/g, "-")}`;
+    }
+
+    function gerarIdCheckboxEmailContabilidade(backup) {
+      return `email-check-${String(backup || "").replaceAll(/[^0-9A-Za-z_-]/g, "-")}`;
+    }
+
+    function normalizarTexto(value) {
+      const texto = String(value ?? "");
+      if (!/[ÃÂâ]/.test(texto)) {
+        return texto;
+      }
+      try {
+        return decodeURIComponent(escape(texto));
+      } catch {
+        return texto;
+      }
+    }
+
+    function escapeHtml(value) {
+      return normalizarTexto(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function encodePath(filePath) {
+      return String(filePath ?? "")
+        .replaceAll("\\", "/")
+        .split("/")
+        .map(encodeURIComponent)
+        .join("/");
+    }
+
+    function extrairCodigoEmpresa(item) {
+      const backup = String(item?.backup || "").trim();
+      const codigoAtual = String(item?.codigo_empresa || item?.codigo || "").trim();
+      const codigoBackup = backup ? backup.split("_", 1)[0].replace(/^0+/, "") : "";
+      if (codigoBackup) {
+        return codigoBackup;
+      }
+      return codigoAtual || "-";
+    }
+
+    function statusLabel(status) {
+      const labels = {
+        aguardando: "Aguardando",
+        executando: "Executando",
+        concluido: "Concluido",
+        erro: "Erro",
+        sem_dados: "Sem dados"
+      };
+      return labels[status] || status || "Aguardando";
+    }
+
+    function formatarNomeArquivo(chave) {
+      return FILE_LABELS[chave] || normalizarTexto(chave || "Arquivo");
+    }
+
+    function formatoArquivo(caminho) {
+      const texto = String(caminho || "");
+      const ultimoPonto = texto.lastIndexOf(".");
+      if (ultimoPonto === -1) {
+        return "ARQ";
+      }
+      return texto.slice(ultimoPonto + 1).toUpperCase();
+    }
+
+    function statusClass(status) {
+      const classes = {
+        aguardando: "status-neutral",
+        executando: "status-running",
+        concluido: "status-good",
+        erro: "status-bad",
+        sem_dados: "status-warn"
+      };
+      return classes[status] || "status-neutral";
+    }
+
+    function panelNoteClass(status) {
+      if (status === "erro") return "panel-note panel-note-error";
+      if (status === "executando") return "panel-note panel-note-info";
+      return "panel-note";
+    }
+
+    function tratarMensagemBackupPortal(mensagem) {
+      const texto = normalizarTexto(String(mensagem || "")).trim();
+      if (!texto) {
+        return "";
+      }
+
+      const textoMinusculo = texto.toLowerCase();
+      if (
+        textoMinusculo.includes("credenciais invalidas")
+        || textoMinusculo.includes("login ou senha")
+        || textoMinusculo.includes("login ou senha inv")
+      ) {
+        return "Login ou senha invalidos no portal. Confira as credenciais informadas no painel e tente novamente.";
+      }
+
+      return texto;
+    }
+
+    function mensagemIndicaCredenciaisInvalidas(mensagem) {
+      const texto = normalizarTexto(String(mensagem || "")).trim().toLowerCase();
+      if (!texto) {
+        return false;
+      }
+
+      return (
+        texto.includes("credenciais invalidas")
+        || texto.includes("login ou senha")
+        || texto.includes("login/senha")
+      );
+    }
+
+    function normalizarPerguntaAjuda(pergunta) {
+      return normalizarTexto(String(pergunta || ""))
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function formatarMensagemAjuda(texto) {
+      return escapeHtml(normalizarTexto(String(texto || ""))).replaceAll("\n", "<br>");
+    }
+
+    function resumoAtualAjuda() {
+      const data = helpAssistantStatusSnapshot || {};
+      const progressoGeral = resolverResumoProgressoGeral(data || {});
+      const titulo = normalizarTexto(progressoGeral.titulo || "Aguardando inicio do fluxo");
+      const contagem = normalizarTexto(progressoGeral.contagem || "Sem atividade");
+      const detalhe = normalizarTexto(
+        progressoGeral.detalhe
+        || data.mensagem
+        || "O monitor ainda nao registrou nenhuma atividade."
+      );
+      const status = statusLabel(progressoGeral.status || data.status_execucao || "aguardando");
+      return `Status atual: ${status}. Etapa: ${titulo}. Andamento: ${contagem}. ${detalhe}`;
+    }
+
+    function resumoAtualAjudaCompacto() {
+      const data = helpAssistantStatusSnapshot || {};
+      const progressoGeral = resolverResumoProgressoGeral(data || {});
+      const status = statusLabel(progressoGeral.status || data.status_execucao || "aguardando");
+      const titulo = normalizarTexto(progressoGeral.titulo || "Aguardando inicio do fluxo");
+      const contagem = normalizarTexto(progressoGeral.contagem || "");
+      return contagem
+        ? `${status} | ${titulo} | ${contagem}`
+        : `${status} | ${titulo}`;
+    }
+
+    function mensagemTutorialAjuda() {
+      return [
+        "Tutorial rapido:",
+        "1. Clique em Iniciar no Portal de backup.",
+        "2. Informe login e senha no popup.",
+        "3. Acompanhe o Progresso Geral.",
+        "4. Depois do download, o sistema segue sozinho."
+      ].join("\n");
+    }
+
+    function atualizarContextoAjuda() {
+      const statusBox = document.getElementById("help-live-status");
+      if (!statusBox) {
+        return;
+      }
+      statusBox.textContent = resumoAtualAjudaCompacto();
+    }
+
+    function adicionarMensagemAjuda(tipo, texto) {
+      const container = document.getElementById("help-chat-messages");
+      if (!container) {
+        return;
+      }
+
+      const article = document.createElement("article");
+      article.className = `help-chat-message help-chat-message-${tipo}`;
+      article.innerHTML = `
+        <span class="help-chat-role">${tipo === "assistant" ? "Assistente" : "Voce"}</span>
+        <p>${formatarMensagemAjuda(texto)}</p>
+      `;
+      container.appendChild(article);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderizarSugestoesAjuda() {
+      const container = document.getElementById("help-chat-suggestions");
+      if (!container) {
+        return;
+      }
+      container.innerHTML = HELP_ASSISTANT_SUGGESTIONS
+        .map((texto) => `<button class="help-chat-suggestion" type="button" data-question="${escapeHtml(texto)}">${escapeHtml(texto)}</button>`)
+        .join("");
+    }
+
+    function responderAjuda(pergunta) {
+      const perguntaNormalizada = normalizarPerguntaAjuda(pergunta);
+      const statusAtual = helpAssistantStatusSnapshot || {};
+      const portalBackupMes = statusAtual.portal_backup_mes || {};
+      const resultados = Array.isArray(statusAtual.resultados)
+        ? statusAtual.resultados
+        : (Array.isArray(statusAtual.envios) ? statusAtual.envios : []);
+      const totalBloqueios = resultados.filter((item) => !empresaPodeEnviar(item)).length;
+      const totalLiberadas = resultados.filter((item) => empresaPodeEnviar(item)).length;
+      const basesAnalisadas = resumoBasesAtuais.length || Number(statusAtual.resumo_geral?.bases_processadas || 0);
+      const backupRodando = String(portalBackupMes.status_execucao || "") === "executando";
+      const processamentoRodando = String(statusAtual.status_execucao || "") === "executando";
+      const envioRodando = String(emailContabilidadeStatusAtual?.status_execucao || "") === "executando";
+
+      if (!perguntaNormalizada) {
+        return "Pergunte algo como iniciar, bloqueios ou status atual.";
+      }
+
+      if (
+        perguntaNormalizada.includes("como")
+        || perguntaNormalizada.includes("comeco")
+        || perguntaNormalizada.includes("inicio")
+        || perguntaNormalizada.includes("iniciar")
+        || perguntaNormalizada.includes("primeiro passo")
+      ) {
+        return "Clique em Iniciar no Portal de backup, informe as credenciais no popup e acompanhe o Progresso Geral. Depois do download, o restante segue automaticamente.";
+      }
+
+      if (
+        perguntaNormalizada.includes("login")
+        || perguntaNormalizada.includes("senha")
+        || perguntaNormalizada.includes("credencial")
+        || perguntaNormalizada.includes("portal")
+      ) {
+        return backupCredentialsConfigured
+          ? "As credenciais sao pedidas no popup ao clicar em Iniciar. Se quiser trocar, basta abrir o popup novamente."
+          : "Ao clicar em Iniciar, o popup abre pedindo login e senha do portal.";
+      }
+
+      if (
+        perguntaNormalizada.includes("backup")
+        || perguntaNormalizada.includes("zip")
+        || perguntaNormalizada.includes("download")
+        || perguntaNormalizada.includes("baixar")
+      ) {
+        const statusTexto = backupRodando
+          ? "A verificacao do backup esta em andamento."
+          : "O backup do mes fica no primeiro bloco do painel.";
+        return `${statusTexto} Depois de baixar os ZIPs, o sistema continua sozinho.`;
+      }
+
+      if (
+        perguntaNormalizada.includes("bloqueio")
+        || perguntaNormalizada.includes("bloqueada")
+        || perguntaNormalizada.includes("nao pode")
+        || perguntaNormalizada.includes("erro")
+      ) {
+        return `As bloqueadas aparecem no bloco Bloqueios. Hoje o monitor tem ${totalBloqueios} bloqueio(s). Use Detalhes para ver o motivo.`;
+      }
+
+      if (
+        perguntaNormalizada.includes("liberada")
+        || perguntaNormalizada.includes("liberadas")
+        || perguntaNormalizada.includes("contador")
+        || perguntaNormalizada.includes("contabilidade")
+        || perguntaNormalizada.includes("email")
+      ) {
+        const statusEnvio = envioRodando
+          ? "O lote de contabilidade esta sendo preparado."
+          : "O envio para a contabilidade acontece depois do backup e do processamento.";
+        return `${statusEnvio} Hoje existem ${emailContabilidadeLiberadas} empresa(s) pronta(s) para envio.`;
+      }
+
+      if (
+        perguntaNormalizada.includes("manual")
+        || perguntaNormalizada.includes("registr")
+        || perguntaNormalizada.includes("remover")
+        || perguntaNormalizada.includes("gerenciador")
+      ) {
+        return "O registro manual fica no popup de verificacao do backup. Selecione a empresa e use Registrar envio manual ou Remover manual.";
+      }
+
+      if (
+        perguntaNormalizada.includes("relatorio")
+        || perguntaNormalizada.includes("arquivo")
+        || perguntaNormalizada.includes("txt")
+        || perguntaNormalizada.includes("xlsx")
+        || perguntaNormalizada.includes("pdf")
+      ) {
+        return "Os arquivos gerados aparecem nos blocos Saidas e Contabilidade, com botoes para abrir ou baixar.";
+      }
+
+      if (
+        perguntaNormalizada.includes("status")
+        || perguntaNormalizada.includes("progresso")
+        || perguntaNormalizada.includes("andamento")
+        || perguntaNormalizada.includes("etapa")
+      ) {
+        return resumoAtualAjuda();
+      }
+
+      if (
+        perguntaNormalizada.includes("empresa")
+        || perguntaNormalizada.includes("base")
+        || perguntaNormalizada.includes("selecion")
+      ) {
+        return `Hoje o monitor tem ${basesAnalisadas} base(s) analisada(s). A tabela Resumo por empresa mostra status e detalhes de cada base.`;
+      }
+
+      const statusFluxo = processamentoRodando || backupRodando || envioRodando
+        ? "Existe fluxo em execucao agora."
+        : "Nenhum processo esta rodando neste instante.";
+      return `${statusFluxo} ${resumoAtualAjudaCompacto()}`;
+    }
+
+    function inicializarAjuda() {
+      if (helpAssistantBootstrapped) {
+        atualizarContextoAjuda();
+        return;
+      }
+      renderizarSugestoesAjuda();
+      atualizarContextoAjuda();
+      adicionarMensagemAjuda(
+        "assistant",
+        [
+          "Posso te ajudar com iniciar, bloqueios e status.",
+          resumoAtualAjudaCompacto()
+        ].join("\n")
+      );
+      helpAssistantBootstrapped = true;
+    }
+
+    function abrirAjuda() {
+      const panel = document.getElementById("help-assistant-panel");
+      const toggle = document.getElementById("help-assistant-toggle");
+      if (!panel || !toggle) {
+        return;
+      }
+      inicializarAjuda();
+      panel.classList.remove("hidden");
+      panel.setAttribute("aria-hidden", "false");
+      toggle.setAttribute("aria-expanded", "true");
+      const input = document.getElementById("help-chat-input");
+      if (input) {
+        input.focus();
+      }
+    }
+
+    function abrirTutorialAjuda() {
+      abrirAjuda();
+      adicionarMensagemAjuda("assistant", mensagemTutorialAjuda());
+    }
+
+    function fecharAjuda() {
+      const panel = document.getElementById("help-assistant-panel");
+      const toggle = document.getElementById("help-assistant-toggle");
+      if (!panel || !toggle) {
+        return;
+      }
+      panel.classList.add("hidden");
+      panel.setAttribute("aria-hidden", "true");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+
+    function alternarAjuda() {
+      const panel = document.getElementById("help-assistant-panel");
+      if (!panel || panel.classList.contains("hidden")) {
+        abrirAjuda();
+        return;
+      }
+      fecharAjuda();
+    }
+
+    function enviarPerguntaAjuda(event) {
+      event.preventDefault();
+      const input = document.getElementById("help-chat-input");
+      if (!input) {
+        return;
+      }
+      const pergunta = normalizarTexto(input.value).trim();
+      if (!pergunta) {
+        input.focus();
+        return;
+      }
+      adicionarMensagemAjuda("user", pergunta);
+      adicionarMensagemAjuda("assistant", responderAjuda(pergunta));
+      input.value = "";
+      input.focus();
+    }
+
+    function tutorialBoasVindasJaMostrado() {
+      try {
+        return window.localStorage.getItem(TUTORIAL_WELCOME_STORAGE_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function marcarTutorialBoasVindasComoMostrado() {
+      try {
+        window.localStorage.setItem(TUTORIAL_WELCOME_STORAGE_KEY, "1");
+      } catch {
+        // Ignora falhas de armazenamento local.
+      }
+    }
+
+    function abrirModalBoasVindasTutorial() {
+      const modal = document.getElementById("welcome-tutorial-modal");
+      if (!modal || tutorialBoasVindasJaMostrado()) {
+        return;
+      }
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      document.getElementById("welcome-tutorial-yes-btn")?.focus();
+    }
+
+    function fecharModalBoasVindasTutorial() {
+      const modal = document.getElementById("welcome-tutorial-modal");
+      if (!modal) {
+        return;
+      }
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function aceitarTutorialBoasVindas() {
+      marcarTutorialBoasVindasComoMostrado();
+      fecharModalBoasVindasTutorial();
+      abrirTutorialAjuda();
+    }
+
+    function recusarTutorialBoasVindas() {
+      marcarTutorialBoasVindasComoMostrado();
+      fecharModalBoasVindasTutorial();
+    }
+
+    function montarArquivoCard([chave, caminho]) {
+      const extensao = formatoArquivo(caminho);
+      const nomeArquivo = String(caminho || "").replaceAll("\\", "/").split("/").pop() || caminho;
+      const arquivoCodificado = encodePath(caminho);
+      return `
+        <article class="file-card">
+          <div class="file-card-main">
+            <span class="file-tag">${escapeHtml(extensao)}</span>
+            <span>
+              <strong>${escapeHtml(formatarNomeArquivo(chave))}</strong>
+              <span class="subline">${escapeHtml(nomeArquivo)}</span>
+            </span>
+          </div>
+          <div class="file-actions">
+            <a class="file-action-link" href="/arquivo/${arquivoCodificado}" target="_blank" rel="noopener noreferrer">Abrir</a>
+            <a class="file-action-link file-action-link-download" href="/download/${arquivoCodificado}" download>Baixar</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function statusEnvioContabilidadeLabel(statusExecucao, statusEnvio) {
+      if (statusEnvio === "ENVIADO") return "E-mail enviado";
+      if (statusEnvio === "PARCIAL") return "Envio parcial";
+      if (statusEnvio === "FALHA") return "Falha no lote";
+      if (statusEnvio === "ARTEFATOS_GERADOS_SEM_ENVIO") return "Arquivos gerados sem envio";
+      if (statusExecucao === "executando") return "Preparando lote";
+      if (statusExecucao === "erro") return "Erro ao preparar";
+      return "Aguardando envio";
+    }
+
+    function resumoEmailContabilidadeClass(statusExecucao, statusEnvio) {
+      if (statusExecucao === "erro") return "panel-note panel-note-error";
+      if (statusExecucao === "executando") return "panel-note panel-note-info";
+      if (statusEnvio === "ENVIADO") return "panel-note panel-note-good";
+      if (statusEnvio === "PARCIAL") return "panel-note panel-note-warn";
+      if (statusEnvio === "ARTEFATOS_GERADOS_SEM_ENVIO") return "panel-note panel-note-warn";
+      return "panel-note";
+    }
+
+    function montarMetaEmailContabilidade(label, valor, detalhe = "") {
+      return `
+        <article class="email-test-card">
+          <span class="email-test-label">${escapeHtml(label)}</span>
+          <strong>${escapeHtml(valor)}</strong>
+          ${detalhe ? `<span class="subline">${escapeHtml(detalhe)}</span>` : ""}
+        </article>
+      `;
+    }
+
+    function montarArquivoEmailContabilidade(label, caminho, detalhe = "") {
+      const extensao = formatoArquivo(caminho);
+      const nomeArquivo = String(caminho || "").replaceAll("\\", "/").split("/").pop() || caminho;
+      const arquivoCodificado = encodePath(caminho);
+      return `
+        <article class="file-card">
+          <div class="file-card-main">
+            <span class="file-tag">${escapeHtml(extensao)}</span>
+            <span>
+              <strong>${escapeHtml(label)}</strong>
+              <span class="subline">${escapeHtml(nomeArquivo)}</span>
+              ${detalhe ? `<span class="subline">${escapeHtml(detalhe)}</span>` : ""}
+            </span>
+          </div>
+          <div class="file-actions">
+            <a class="file-action-link" href="/arquivo/${arquivoCodificado}" target="_blank" rel="noopener noreferrer">Abrir</a>
+            <a class="file-action-link file-action-link-download" href="/download/${arquivoCodificado}" download>Baixar</a>
+          </div>
+        </article>
+      `;
+    }
+
+    function montarPastaEmailContabilidade(label, caminho, detalhe = "") {
+      return `
+        <article class="artifact-path-card">
+          <span class="artifact-path-tag">DIR</span>
+          <div class="artifact-path-main">
+            <strong>${escapeHtml(label)}</strong>
+            <span class="artifact-path-value">${escapeHtml(caminho || "-")}</span>
+            ${detalhe ? `<span class="subline">${escapeHtml(detalhe)}</span>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function atualizarBotaoEmailContabilidade() {
+      const button = document.getElementById("send-accounting-email-btn");
+      if (!button) {
+        return;
+      }
+
+      const statusExecucao = String(emailContabilidadeStatusAtual?.status_execucao || "");
+      const emExecucao = emailContabilidadeSolicitando || statusExecucao === "executando";
+
+      if (emExecucao) {
+        button.disabled = true;
+        button.textContent = "Preparando envios...";
+        return;
+      }
+
+      if (emailContabilidadeBloqueado) {
+        button.disabled = true;
+        button.textContent = "Aguarde os processos finalizarem";
+        return;
+      }
+
+      if (!emailContabilidadeLiberadas) {
+        button.disabled = true;
+        button.textContent = "Sem empresas prontas";
+        return;
+      }
+
+      button.disabled = false;
+      button.textContent = "Enviar e-mail para a contabilidade";
+    }
+
+    function renderEmailContabilidade(emailTeste = {}) {
+      emailContabilidadeStatusAtual = emailTeste || {};
+      const statusExecucao = String(emailTeste.status_execucao || "aguardando");
+      const statusEnvio = String(emailTeste.status_envio || "").trim();
+      const destinatario = emailTeste.destinatario || emailContabilidadeDestinoPadrao;
+      const enviosLote = Array.isArray(emailTeste.envios_lote) ? emailTeste.envios_lote : [];
+      const totalSelecionadas = Number(emailTeste.total_empresas_selecionadas || enviosLote.length || 0);
+      const totalEnviadas = Number(emailTeste.total_envios_enviados || 0);
+      const totalSemDisparo = Number(emailTeste.total_envios_sem_disparo || 0);
+      const totalFalhas = Number(emailTeste.total_envios_com_falha || 0);
+      const periodo = emailTeste.periodo_inicio && emailTeste.periodo_fim_inclusivo
+        ? `${formatarDataIso(emailTeste.periodo_inicio)} ate ${formatarDataIso(emailTeste.periodo_fim_inclusivo)}`
+        : "-";
+      const documentosConfigurados = String(emailTeste.documentos_configurados || "").trim() || "-";
+      const quantidadeXmlNfe = String(emailTeste.quantidade_xml_nfe || "0");
+      const quantidadeXmlNfce = String(emailTeste.quantidade_xml_nfce || "0");
+      const quantidadeXmlCte = String(emailTeste.quantidade_xml_cte || "0");
+      const quantidadeXmlEntrada = String(emailTeste.quantidade_xml_nf_entrada || "0");
+      const smtpConfigurado = emailTeste.smtp_configurado === "SIM";
+      const ultimaEmpresaProcessada = enviosLote.length
+        ? tituloEnvioContabilidade(enviosLote[enviosLote.length - 1])
+        : (
+          String(emailTeste.nome_empresa || "").trim()
+            ? tituloEnvioContabilidade(emailTeste)
+            : "-"
+        );
+
+      const resumo = document.getElementById("email-contabilidade-resumo");
+      const runtime = document.getElementById("email-contabilidade-runtime");
+      const meta = document.getElementById("email-contabilidade-meta");
+      const arquivos = document.getElementById("email-contabilidade-files");
+
+      resumo.className = resumoEmailContabilidadeClass(statusExecucao, statusEnvio);
+      if (statusExecucao === "erro") {
+        resumo.textContent = emailTeste.mensagem || "Falha ao preparar o envio para a contabilidade.";
+      } else if (statusExecucao === "executando") {
+        resumo.textContent = emailTeste.mensagem || "Preparando o pacote para a contabilidade.";
+      } else if (totalSelecionadas > 0) {
+        resumo.textContent = `Lote processado: ${totalSelecionadas} empresa(s), ${totalEnviadas} enviada(s), ${totalSemDisparo} sem disparo e ${totalFalhas} com falha.`;
+      } else if (emailContabilidadeLiberadas > 0) {
+        resumo.textContent = `${emailContabilidadeLiberadas} empresas prontas para envio a contabilidade.`;
+      } else {
+        resumo.textContent = "Aguardando uma empresa liberada para preparar o envio.";
+      }
+
+      if (emailContabilidadeSolicitando || statusExecucao === "executando") {
+        runtime.textContent = "Montando as pastas configuradas, gerando os PDFs de resumo e separando os anexos das empresas selecionadas.";
+      } else if (emailContabilidadeBloqueado) {
+        runtime.textContent = "Aguarde a finalizacao do processamento e da verificacao de backup antes de disparar o envio.";
+      } else if (statusExecucao === "erro") {
+        runtime.textContent = "O lote nao concluiu. Revise as empresas selecionadas e tente novamente.";
+      } else if (totalSelecionadas > 0) {
+        runtime.textContent = "Cada empresa selecionada foi preparada para o e-mail do contador cadastrado.";
+      } else if (emailContabilidadeLiberadas > 0) {
+        runtime.textContent = "O envio automatico usa essas empresas liberadas; o popup continua disponivel se voce quiser reenviar manualmente.";
+      } else {
+        runtime.textContent = "Quando houver empresa liberada, o monitor monta as pastas NFe/NFCe/CTe/NF Entrada e o PDF de resumo para envio.";
+      }
+
+      meta.innerHTML = [
+        montarMetaEmailContabilidade("Destino do envio", destinatario, "Cada empresa usa o e-mail do contador cadastrado nela."),
+        montarMetaEmailContabilidade("Empresas prontas", String(emailContabilidadeLiberadas), "Somente empresas liberadas com e-mail do contador ficam selecionaveis."),
+        montarMetaEmailContabilidade("Empresas selecionadas", String(totalSelecionadas), ultimaEmpresaProcessada === "-" ? "Nenhum lote disparado ainda." : `Ultima empresa processada: ${ultimaEmpresaProcessada}`),
+        montarMetaEmailContabilidade("Enviadas", String(totalEnviadas), "Pacotes efetivamente disparados por e-mail."),
+        montarMetaEmailContabilidade("Sem disparo", String(totalSemDisparo), "Pacotes gerados quando o SMTP nao estava disponivel."),
+        montarMetaEmailContabilidade("Com falha", String(totalFalhas), "Empresas que nao puderam concluir o preparo ou o envio."),
+        montarMetaEmailContabilidade("Periodo", periodo),
+        montarMetaEmailContabilidade("Documentos", documentosConfigurados, "Configuracao lida do gerenciador para a ultima empresa processada."),
+        montarMetaEmailContabilidade(
+          "Status do envio",
+          statusEnvioContabilidadeLabel(statusExecucao, statusEnvio),
+          smtpConfigurado ? "SMTP configurado." : "SMTP nao configurado.",
+        ),
+        montarMetaEmailContabilidade("XML NFe", quantidadeXmlNfe, "Quantidade exportada para a pasta NFe."),
+        montarMetaEmailContabilidade("XML NFCe", quantidadeXmlNfce, "Quantidade exportada para a pasta NFCe."),
+        montarMetaEmailContabilidade("XML CTe", quantidadeXmlCte, "Quantidade exportada para a pasta CTe."),
+        montarMetaEmailContabilidade("XML NF Entrada", quantidadeXmlEntrada, "Quantidade exportada para a pasta NF Entrada."),
+        montarMetaEmailContabilidade(
+          "Envios no mes",
+          String(emailTeste.total_envios_mes_atual || "0"),
+          emailTeste.ultimo_envio_registrado_em || "Ainda nao ha envio registrado neste mes.",
+        ),
+      ].join("");
+
+      const artefatos = [];
+      const itensArtefato = enviosLote.length ? enviosLote : (emailTeste.backup ? [emailTeste] : []);
+      for (const item of itensArtefato) {
+        const titulo = tituloEnvioContabilidade(item);
+        const xmlNfeItem = String(item.quantidade_xml_nfe || "0");
+        const xmlNfceItem = String(item.quantidade_xml_nfce || "0");
+        const xmlCteItem = String(item.quantidade_xml_cte || "0");
+        const xmlEntradaItem = String(item.quantidade_xml_nf_entrada || "0");
+
+        if (item.pasta_pacote) {
+          artefatos.push(
+            montarPastaEmailContabilidade(
+              `${titulo} - Pasta do pacote`,
+              item.pasta_pacote,
+              "Contem as subpastas configuradas para a empresa e o PDF de resumo.",
+            ),
+          );
+        }
+        if (item.pasta_nfe) {
+          artefatos.push(
+            montarPastaEmailContabilidade(
+              `${titulo} - Pasta NFe`,
+              item.pasta_nfe,
+              `${xmlNfeItem} XML(s) separados para o envio.`,
+            ),
+          );
+        }
+        if (item.pasta_nfce) {
+          artefatos.push(
+            montarPastaEmailContabilidade(
+              `${titulo} - Pasta NFCe`,
+              item.pasta_nfce,
+              `${xmlNfceItem} XML(s) separados para o envio.`,
+            ),
+          );
+        }
+        if (item.pasta_cte) {
+          artefatos.push(
+            montarPastaEmailContabilidade(
+              `${titulo} - Pasta CTe`,
+              item.pasta_cte,
+              `${xmlCteItem} XML(s) separados para o envio.`,
+            ),
+          );
+        }
+        if (item.pasta_nf_entrada) {
+          artefatos.push(
+            montarPastaEmailContabilidade(
+              `${titulo} - Pasta NF Entrada`,
+              item.pasta_nf_entrada,
+              `${xmlEntradaItem} XML(s) separados para o envio.`,
+            ),
+          );
+        }
+        if (item.pdf) {
+          artefatos.push(
+            montarArquivoEmailContabilidade(
+              `${titulo} - Resumo PDF`,
+              item.pdf,
+              "Resumo fiscal da empresa enviada.",
+            ),
+          );
+        }
+        if (item.zip) {
+          artefatos.push(
+            montarArquivoEmailContabilidade(
+              `${titulo} - Anexo ZIP`,
+              item.zip,
+              `Status: ${item.status_envio || "Nao informado"}`,
+            ),
+          );
+        }
+      }
+
+      if (artefatos.length) {
+        arquivos.innerHTML = artefatos.join("");
+      } else if (statusExecucao === "executando") {
+        arquivos.innerHTML = `<div class="list-placeholder">Preparando as pastas configuradas e os PDFs dos envios selecionados...</div>`;
+      } else if (emailContabilidadeLiberadas > 0) {
+        arquivos.innerHTML = `<div class="list-placeholder">As empresas liberadas entram no fluxo automatico; se precisar, use o botao para reenviar manualmente.</div>`;
+      } else {
+        arquivos.innerHTML = `<div class="list-placeholder">Nenhum pacote gerado ainda.</div>`;
+      }
+
+      atualizarBotaoEmailContabilidade();
+    }
+
+    function runtimeLabel(processInfo, labels = {}) {
+      const config = {
+        idle: "Aguardando comando",
+        running: "Processamento em andamento",
+        stopping: "Parando processamento...",
+        stopped: "Ultimo processamento interrompido manualmente",
+        error: "Ultima tentativa com erro",
+        completed: "Ultimo processamento concluido",
+        exitPrefix: "Ultimo processamento finalizou com codigo ",
+        ...labels,
+      };
+
+      if (!processInfo) return config.idle;
+      if (processInfo.running && processInfo.stop_requested) return config.stopping;
+      if (processInfo.running) return config.running;
+      if (processInfo.stop_requested) return config.stopped;
+      if (processInfo.error) return config.error;
+      if (processInfo.exit_code === 0) return config.completed;
+      if (processInfo.exit_code !== null && processInfo.exit_code !== undefined) return `${config.exitPrefix}${processInfo.exit_code}`;
+      return config.idle;
+    }
+
+    function acaoClass(acao) {
+      if (!acao) return "pill-neutral";
+      if (acao.includes("Pode seguir")) return "pill-good";
+      if (acao.toLowerCase().includes("falta email")) return "pill-warn";
+      return "pill-bad";
+    }
+
+    function empresaPodeEnviar(item) {
+      return item?.pode_enviar === "SIM"
+        || item?.status_resultado === "PODE_ENVIAR"
+        || item?.status_envio === "ENVIADO";
+    }
+
+    function empresaPodeEnviarContabilidade(item) {
+      return empresaPodeEnviar(item)
+        && Boolean(String(item?.backup || "").trim())
+        && Boolean(String(item?.email_contador || "").trim());
+    }
+
+    function limitarPercentual(valor) {
+      const numero = Number(valor || 0);
+      if (!Number.isFinite(numero)) {
+        return 0;
+      }
+      return Math.max(0, Math.min(100, numero));
+    }
+
+    function resolverResumoProgressoGeral(data) {
+      const processamento = data || {};
+      const backup = processamento.portal_backup_mes || {};
+      const email = processamento.email_contabilidade_teste || {};
+      const progressoProcessamento = processamento.progresso || {};
+      const progressoBackup = backup.progresso || {};
+      const totalEmail = Number(email.total_empresas_selecionadas || 0);
+      const totalEmailProcessadas = Number(email.total_envios_enviados || 0)
+        + Number(email.total_envios_sem_disparo || 0)
+        + Number(email.total_envios_com_falha || 0);
+      const percentualBackup = limitarPercentual(progressoBackup.percentual || 0);
+      const percentualProcessamento = limitarPercentual(progressoProcessamento.percentual || 0);
+
+      if (String(email.status_execucao || "") === "executando") {
+        const percentualEtapa = totalEmail > 0 && totalEmailProcessadas > 0
+          ? limitarPercentual((totalEmailProcessadas / totalEmail) * 100)
+          : 40;
+        return {
+          titulo: "Enviando para a contabilidade",
+          percentual: 66 + (percentualEtapa * 0.34),
+          contagem: totalEmail > 0
+            ? `${totalEmailProcessadas}/${totalEmail} empresas`
+            : "Preparando lote",
+          status: "executando",
+          detalhe: email.mensagem || "Separando os pacotes e disparando os e-mails para os contadores.",
+        };
+      }
+
+      if (String(processamento.status_execucao || "") === "executando") {
+        return {
+          titulo: "Processando as bases",
+          percentual: 33 + (percentualProcessamento * 0.33),
+          contagem: `${progressoProcessamento.atual || 0}/${progressoProcessamento.total || 0} etapas`,
+          status: "executando",
+          detalhe: progressoProcessamento.status || processamento.mensagem || "Processando os arquivos XML.",
+        };
+      }
+
+      if (String(backup.status_execucao || "") === "executando") {
+        return {
+          titulo: "Verificando backups do mes",
+          percentual: percentualBackup * 0.33,
+          contagem: `${progressoBackup.atual || 0}/${progressoBackup.total || 0} empresas`,
+          status: "executando",
+          detalhe: progressoBackup.status || backup.mensagem || "Conferindo os backups selecionados.",
+        };
+      }
+
+      if (String(email.status_execucao || "") === "erro") {
+        return {
+          titulo: "Falha no envio da contabilidade",
+          percentual: 100,
+          contagem: totalEmail > 0 ? `${totalEmail} empresas no lote` : "Lote com falha",
+          status: "erro",
+          detalhe: email.mensagem || "O envio automatico nao concluiu.",
+        };
+      }
+
+      if (String(processamento.status_execucao || "") === "erro") {
+        return {
+          titulo: "Falha no processamento",
+          percentual: 66,
+          contagem: `${progressoProcessamento.atual || 0}/${progressoProcessamento.total || 0} etapas`,
+          status: "erro",
+          detalhe: processamento.mensagem || "O processamento das bases falhou.",
+        };
+      }
+
+      if (String(backup.status_execucao || "") === "erro") {
+        const mensagemBackupTratada = tratarMensagemBackupPortal(backup.mensagem);
+        const credenciaisInvalidas = mensagemIndicaCredenciaisInvalidas(backup.mensagem);
+        return {
+          titulo: credenciaisInvalidas ? "Credenciais invalidas no portal" : "Falha na verificacao dos backups",
+          percentual: 33,
+          contagem: `${progressoBackup.atual || 0}/${progressoBackup.total || 0} empresas`,
+          status: "erro",
+          detalhe: mensagemBackupTratada || "A verificacao de backups falhou.",
+        };
+      }
+
+      if (String(email.status_execucao || "") === "concluido") {
+        return {
+          titulo: "Fluxo concluido",
+          percentual: 100,
+          contagem: totalEmail > 0 ? `${totalEmail} empresas no lote` : "Fluxo finalizado",
+          status: "concluido",
+          detalhe: email.mensagem || "Backup, processamento e envio finalizados.",
+        };
+      }
+
+      if (String(processamento.status_execucao || "") === "concluido") {
+        return {
+          titulo: "Processamento concluido",
+          percentual: 100,
+          contagem: `${progressoProcessamento.atual || 0}/${progressoProcessamento.total || 0} etapas`,
+          status: "concluido",
+          detalhe: processamento.mensagem || "As bases foram processadas com sucesso.",
+        };
+      }
+
+      if (String(backup.status_execucao || "") === "concluido") {
+        return {
+          titulo: "Verificacao concluida",
+          percentual: 100,
+          contagem: `${progressoBackup.atual || 0}/${progressoBackup.total || 0} empresas`,
+          status: "concluido",
+          detalhe: backup.mensagem || "A verificacao de backups terminou.",
+        };
+      }
+
+      return {
+        titulo: "Aguardando inicio do fluxo",
+        percentual: 0,
+        contagem: "Sem atividade",
+        status: "aguardando",
+        detalhe: "O monitor vai mostrar aqui a etapa atual do processo.",
+      };
+    }
+
+    function obterCheckboxesEmpresasEmailContabilidade() {
+      return Array.from(document.querySelectorAll(".email-company-checkbox"));
+    }
+
+    function obterCheckboxesEmpresasEmailContabilidadeSelecionaveis() {
+      return obterCheckboxesEmpresasEmailContabilidade().filter((checkbox) => !checkbox.disabled);
+    }
+
+    function obterBackupsSelecionadosEmailContabilidade() {
+      return obterCheckboxesEmpresasEmailContabilidadeSelecionaveis()
+        .filter((checkbox) => checkbox.checked)
+        .map((checkbox) => String(checkbox.value || "").trim())
+        .filter(Boolean);
+    }
+
+    function atualizarSelecaoEmailContabilidade() {
+      const checkboxes = obterCheckboxesEmpresasEmailContabilidadeSelecionaveis();
+      const total = checkboxes.length;
+      const selecionados = checkboxes.filter((checkbox) => checkbox.checked).length;
+      const selectAll = document.getElementById("email-contabilidade-select-all");
+      const startButton = document.getElementById("email-contabilidade-start-btn");
+
+      selectAll.disabled = total === 0;
+      selectAll.checked = total > 0 && selecionados === total;
+      selectAll.indeterminate = selecionados > 0 && selecionados < total;
+
+      if (selecionados > 0) {
+        startButton.disabled = false;
+        startButton.textContent = `Enviar selecionadas (${selecionados})`;
+      } else {
+        startButton.disabled = true;
+        startButton.textContent = "Selecione ao menos uma empresa";
+      }
+    }
+
+    function montarLinhaEmailContabilidade(item) {
+      const codigoEmpresa = extrairCodigoEmpresa(item);
+      const email = String(item.email_contador || "").trim();
+      const backup = String(item.backup || "").trim();
+      const selecionavel = empresaPodeEnviarContabilidade(item);
+      const checkboxId = gerarIdCheckboxEmailContabilidade(backup || codigoEmpresa);
+      const statusTexto = selecionavel
+        ? "Pronta para enviar"
+        : !email
+        ? "Sem e-mail do contador"
+        : "Sem base disponivel";
+      return `
+        <tr>
+          <td class="checkbox-cell">
+            <input
+              id="${escapeHtml(checkboxId)}"
+              class="email-company-checkbox"
+              type="checkbox"
+              value="${escapeHtml(backup)}"
+              ${selecionavel ? "checked" : "disabled"}
+              aria-label="Selecionar empresa ${escapeHtml(codigoEmpresa || "-")}"
+            >
+          </td>
+          <td><strong>${escapeHtml(codigoEmpresa || "-")}</strong></td>
+          <td>
+            <strong>${escapeHtml(item.nome_empresa || "-")}</strong>
+            <span class="subline">${escapeHtml(backup || "Backup nao identificado")}</span>
+          </td>
+          <td>
+            <span class="subline chip-email" title="${escapeHtml(email || "Nao informado")}">${escapeHtml(email || "Nao informado")}</span>
+          </td>
+          <td>
+            <span class="pill ${selecionavel ? "pill-good" : "pill-warn"}">${escapeHtml(statusTexto)}</span>
+          </td>
+        </tr>
+      `;
+    }
+
+    function tituloEnvioContabilidade(item) {
+      const codigoEmpresa = extrairCodigoEmpresa(item);
+      const nomeEmpresa = String(item?.nome_empresa || "").trim();
+      if (codigoEmpresa && nomeEmpresa) {
+        return `${codigoEmpresa} - ${nomeEmpresa}`;
+      }
+      return nomeEmpresa || codigoEmpresa || String(item?.backup || "Empresa");
+    }
+
+    function montarResumoLinha(item, indice) {
+      return `
+        <tr>
+          <td>${escapeHtml(item.backup)}</td>
+          <td>
+            <strong>${escapeHtml(item.nome_empresa || "-")}</strong>
+            <span class="subline">${escapeHtml(item.cnpj_empresa || "")}</span>
+          </td>
+          <td>${escapeHtml(item.email_contador || "Nao informado")}</td>
+          <td>
+            <button class="details-button" type="button" data-resumo-index="${escapeHtml(String(indice))}">
+              Ver detalhes
+            </button>
+          </td>
+          <td><span class="pill ${acaoClass(item.acao_recomendada)}">${escapeHtml(item.acao_recomendada)}</span></td>
+        </tr>
+      `;
+    }
+
+    function montarBloqueioLinha(item) {
+      const codigoEmpresa = extrairCodigoEmpresa(item);
+      const nomeEmpresa = item.nome_empresa || item.backup || "-";
+      const email = item.email_contador || "Nao informado";
+      const bloqueios = item.bloqueios || item.quantidade_bloqueios_envio || "0";
+      const motivo = item.acao_recomendada || item.status_texto || "Nao pode fazer o envio";
+      return `
+        <article class="company-chip">
+          <strong class="chip-title">${escapeHtml(`${codigoEmpresa} - ${nomeEmpresa}`)}</strong>
+          <span class="subline chip-email" title="${escapeHtml(email)}">${escapeHtml(email)}</span>
+          <span class="subline">Bloqueios: ${escapeHtml(String(bloqueios))}</span>
+          <span class="subline">${escapeHtml(motivo)}</span>
+        </article>
+      `;
+    }
+
+    function montarLiberacaoLinha(item) {
+      const codigoEmpresa = extrairCodigoEmpresa(item);
+      const nomeEmpresa = item.nome_empresa || item.backup || "-";
+      const email = item.email_contador || item.destinatario || "Nao informado";
+      const observacao = item.acao_recomendada || item.status_texto || "Pode fazer o envio";
+      return `
+        <article class="company-chip company-chip-good">
+          <strong class="chip-title">${escapeHtml(`${codigoEmpresa} - ${nomeEmpresa}`)}</strong>
+          <span class="subline chip-email" title="${escapeHtml(email)}">${escapeHtml(email)}</span>
+          <span class="subline">${escapeHtml(observacao)}</span>
+        </article>
+      `;
+    }
+
+    function montarEmpresaSemBackup(codigo) {
+      return `
+        <article class="company-chip">
+          <strong class="chip-title">Empresa ${escapeHtml(codigo)}</strong>
+          <span class="subline">Sem backup no mes atual</span>
+        </article>
+      `;
+    }
+
+    function formatarDataIso(dataIso) {
+      const texto = String(dataIso || "").trim();
+      const partes = texto.split("-");
+      if (partes.length !== 3) {
+        return texto;
+      }
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function formatarDataHoraEnvioMes(item) {
+      const data = formatarDataIso(item?.ultima_data_envio_mes || "");
+      const hora = String(item?.ultima_hora_envio_mes || "").trim();
+      if (data && hora) {
+        return `${data} ${hora}`;
+      }
+      return data || hora || "";
+    }
+
+    function normalizarCodigoEmpresaExtraPreview(value) {
+      return String(value || "").replace(/\D/g, "").trim();
+    }
+
+    function obterInputEmpresaExtraPreview() {
+      return document.getElementById("backup-preview-extra-code");
+    }
+
+    function definirMensagemEmpresaExtraPreview(message = "") {
+      const note = document.getElementById("backup-preview-extra-note");
+      if (!message) {
+        note.classList.add("hidden");
+        note.textContent = "";
+        return;
+      }
+      note.classList.remove("hidden");
+      note.textContent = message;
+    }
+
+    function limparCampoEmpresaExtraPreview() {
+      const input = obterInputEmpresaExtraPreview();
+      if (input) {
+        input.value = "";
+      }
+    }
+
+    function coletarSelecaoAtualPreviewBackups() {
+      const selecao = new Map();
+      obterCheckboxesEmpresasBackup().forEach((checkbox) => {
+        const codigo = String(checkbox.value || "").trim();
+        if (!codigo) {
+          return;
+        }
+        selecao.set(codigo, Boolean(checkbox.checked));
+      });
+      return selecao;
+    }
+
+    function ordenarEmpresasPreview(empresas = []) {
+      return [...empresas].sort((empresaA, empresaB) => {
+        const codigoA = String(empresaA?.codigo || "").trim();
+        const codigoB = String(empresaB?.codigo || "").trim();
+        const numeroA = Number(codigoA || 0);
+        const numeroB = Number(codigoB || 0);
+        if (Number.isFinite(numeroA) && Number.isFinite(numeroB) && numeroA !== numeroB) {
+          return numeroA - numeroB;
+        }
+        return codigoA.localeCompare(codigoB, "pt-BR");
+      });
+    }
+
+    function prepararEmpresaExtraPreview(item) {
+      const codigo = String(item?.codigo || "").trim();
+      const status = String(item?.status || "").trim();
+      const ativo = String(item?.ativo || "").trim() || (status === "A" ? "SIM" : "NAO");
+      return {
+        ...item,
+        codigo,
+        empresa: String(item?.empresa || "").trim(),
+        status: status || (ativo === "SIM" ? "A" : "I"),
+        ativo,
+        selecionada_inicialmente: ativo === "SIM" ? "SIM" : "NAO",
+        adicionada_manual: "SIM",
+      };
+    }
+
+    function mesclarEmpresaExtraPreview(item, { forcarSelecionada = true } = {}) {
+      if (!backupPreviewData || typeof backupPreviewData !== "object") {
+        backupPreviewData = {};
+      }
+
+      const empresaExtra = prepararEmpresaExtraPreview(item);
+      const empresasAtuais = Array.isArray(backupPreviewData.empresas)
+        ? backupPreviewData.empresas.map((empresa) => ({ ...empresa }))
+        : [];
+      const indiceExistente = empresasAtuais.findIndex(
+        (empresa) => String(empresa?.codigo || "").trim() === empresaExtra.codigo
+      );
+
+      if (forcarSelecionada && empresaExtra.ativo === "SIM") {
+        empresaExtra.selecionada_inicialmente = "SIM";
+      }
+
+      if (indiceExistente >= 0) {
+        empresasAtuais[indiceExistente] = {
+          ...empresasAtuais[indiceExistente],
+          ...empresaExtra,
+          selecionada_inicialmente:
+            forcarSelecionada && empresaExtra.ativo === "SIM"
+              ? "SIM"
+              : empresasAtuais[indiceExistente].selecionada_inicialmente,
+        };
+      } else {
+        empresasAtuais.push(empresaExtra);
+      }
+
+      backupPreviewData.empresas = ordenarEmpresasPreview(empresasAtuais);
+      return empresaExtra;
+    }
+
+    function encontrarCheckboxEmpresaPreview(codigo) {
+      const codigoNormalizado = normalizarCodigoEmpresaExtraPreview(codigo);
+      return obterCheckboxesEmpresasBackup().find(
+        (checkbox) => String(checkbox.value || "").trim() === codigoNormalizado
+      ) || null;
+    }
+
+    function focarLinhaEmpresaPreview(codigo) {
+      const checkbox = encontrarCheckboxEmpresaPreview(codigo);
+      const linha = checkbox?.closest("tr");
+      if (linha) {
+        linha.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+      if (checkbox) {
+        checkbox.focus();
+      }
+    }
+
+    async function consultarEmpresaExtraPreview(codigo) {
+      const response = await fetch(`/api/backup-empresas?codigo=${encodeURIComponent(codigo)}`, {
+        cache: "no-store",
+      });
+      const data = await response.json();
+      const empresa = Array.isArray(data.empresas)
+        ? data.empresas.find((item) => String(item?.codigo || "").trim() === String(codigo).trim()) || null
+        : null;
+      if (!response.ok || !data.ok || !empresa) {
+        throw new Error(data.message || `Nao foi possivel consultar a empresa ${codigo}.`);
+      }
+      return empresa;
+    }
+
+    async function adicionarEmpresaNaoListadaPreview() {
+      const input = obterInputEmpresaExtraPreview();
+      const button = document.getElementById("backup-preview-extra-add-btn");
+      const codigo = normalizarCodigoEmpresaExtraPreview(input?.value || "");
+
+      if (!codigo) {
+        definirMensagemEmpresaExtraPreview("Informe apenas numeros para consultar uma empresa fora da lista.");
+        input?.focus();
+        return;
+      }
+
+      const checkboxExistente = encontrarCheckboxEmpresaPreview(codigo);
+      if (checkboxExistente) {
+        if (!checkboxExistente.disabled) {
+          checkboxExistente.checked = true;
+          atualizarSelecaoPreviewBackups();
+          definirMensagemEmpresaExtraPreview(`Empresa ${codigo} ja estava na grade e foi marcada para verificacao.`);
+        } else {
+          definirMensagemEmpresaExtraPreview(`Empresa ${codigo} ja esta na grade, mas esta inativa no gerenciador.`);
+        }
+        limparCampoEmpresaExtraPreview();
+        focarLinhaEmpresaPreview(codigo);
+        return;
+      }
+
+      const selecaoAtual = coletarSelecaoAtualPreviewBackups();
+      selecaoAtual.set(codigo, true);
+      button.disabled = true;
+      button.dataset.defaultLabel = button.dataset.defaultLabel || button.textContent;
+      button.textContent = "Consultando...";
+      definirMensagemEmpresaExtraPreview("");
+
+      try {
+        const empresa = await consultarEmpresaExtraPreview(codigo);
+        const empresaExtra = mesclarEmpresaExtraPreview(empresa, { forcarSelecionada: true });
+        backupPreviewExtraCodes.add(codigo);
+        preencherModalPreviewBackups(backupPreviewData, { selecaoAtual });
+        limparCampoEmpresaExtraPreview();
+        focarLinhaEmpresaPreview(codigo);
+        definirMensagemEmpresaExtraPreview(
+          empresaExtra.ativo === "SIM"
+            ? `Empresa ${codigo} adicionada manualmente na verificacao.`
+            : `Empresa ${codigo} encontrada, mas esta inativa no gerenciador.`
+        );
+      } catch (error) {
+        definirMensagemEmpresaExtraPreview(error.message || `Nao foi possivel consultar a empresa ${codigo}.`);
+        input?.focus();
+      } finally {
+        button.disabled = false;
+        button.textContent = button.dataset.defaultLabel || "Adicionar empresa";
+      }
+    }
+
+    function montarLinhaPreviewBackup(item) {
+      const status = item.status || "-";
+      const ativo = item.ativo !== "NAO";
+      const jaEnviadoMes = item.ja_enviado_mes === "SIM";
+      const selecionadaInicialmente = item.selecionada_inicialmente !== "NAO";
+      const adicionadaManual = item.adicionada_manual === "SIM";
+      const dataHoraEnvioMes = formatarDataHoraEnvioMes(item);
+      const origemRegistro = String(item.origem_registro_mes || "").trim();
+      const detalheEnvio = !ativo
+        ? "Empresa inativa no gerenciador"
+        : jaEnviadoMes
+        ? `Ja enviado no mes${dataHoraEnvioMes ? ` em ${dataHoraEnvioMes}` : ""}`
+        : "Sem envio registrado no mes atual";
+      const quantidadeEnviosMes = Number(item.quantidade_envios_mes || 0);
+      const checkboxId = gerarIdCheckboxBackup(item.codigo || "");
+      return `
+        <tr>
+          <td class="checkbox-cell">
+            <input
+              id="${escapeHtml(checkboxId)}"
+              class="backup-company-checkbox"
+              type="checkbox"
+              value="${escapeHtml(item.codigo || "")}"
+              data-origem-registro="${escapeHtml(item.origem_registro_mes_codigo || "")}"
+              ${selecionadaInicialmente ? "checked" : ""}
+              ${ativo ? "" : "disabled"}
+              aria-label="Selecionar empresa ${escapeHtml(item.codigo || "-")}"
+            >
+          </td>
+          <td><strong>${escapeHtml(item.codigo || "-")}</strong></td>
+          <td>
+            <strong>${escapeHtml(item.empresa || "-")}</strong>
+            <span class="subline">${escapeHtml(detalheEnvio)}</span>
+            ${adicionadaManual ? `<span class="subline">Incluida manualmente na verificacao.</span>` : ""}
+          </td>
+          <td>
+            <span class="pill ${status === "A" ? "pill-good" : "pill-warn"}">${escapeHtml(status)}</span>
+            ${origemRegistro ? `<span class="subline">${escapeHtml(`Origem: ${origemRegistro}`)}</span>` : ""}
+            ${jaEnviadoMes ? `<span class="subline">${escapeHtml(`Registros no mes: ${quantidadeEnviosMes}`)}</span>` : ""}
+          </td>
+        </tr>
+      `;
+    }
+
+    function obterCredenciaisBackupDoFormulario() {
+      const loginInput = document.getElementById("backup-modal-login");
+      const passwordInput = document.getElementById("backup-modal-password");
+      return {
+        login: String(loginInput?.value || "").trim(),
+        password: String(passwordInput?.value || ""),
+      };
+    }
+
+    function validarCredenciaisBackupFormulario() {
+      const loginInput = document.getElementById("backup-modal-login");
+      const passwordInput = document.getElementById("backup-modal-password");
+      const credentials = obterCredenciaisBackupDoFormulario();
+
+      if (!credentials.login && !credentials.password.trim() && backupCredentialsConfigured) {
+        return credentials;
+      }
+
+      if (!credentials.login) {
+        loginInput?.focus();
+        throw new Error("Informe o login do portal no popup para continuar.");
+      }
+
+      if (!credentials.password.trim()) {
+        passwordInput?.focus();
+        throw new Error("Informe a senha do portal no popup para continuar.");
+      }
+
+      return credentials;
+    }
+
+    function obterCheckboxesEmpresasBackup() {
+      return Array.from(document.querySelectorAll(".backup-company-checkbox"));
+    }
+
+    function obterCheckboxesEmpresasBackupSelecionaveis() {
+      return obterCheckboxesEmpresasBackup().filter((checkbox) => !checkbox.disabled);
+    }
+
+    function obterCodigosSelecionadosPreview() {
+      return obterCheckboxesEmpresasBackupSelecionaveis()
+        .filter((checkbox) => checkbox.checked)
+        .map((checkbox) => String(checkbox.value || "").trim())
+        .filter(Boolean);
+    }
+
+    function atualizarSelecaoPreviewBackups() {
+      const checkboxes = obterCheckboxesEmpresasBackupSelecionaveis();
+      const total = checkboxes.length;
+      const selecionados = checkboxes.filter((checkbox) => checkbox.checked).length;
+      const selecionadosManuais = checkboxes.filter(
+        (checkbox) => checkbox.checked && String(checkbox.dataset.origemRegistro || "") === "manual"
+      ).length;
+      const selectAll = document.getElementById("backup-preview-select-all");
+      const startButton = document.getElementById("backup-preview-start-btn");
+      const manualButton = document.getElementById("backup-preview-manual-btn");
+      const removeManualButton = document.getElementById("backup-preview-remove-manual-btn");
+
+      selectAll.disabled = total === 0;
+      selectAll.checked = total > 0 && selecionados === total;
+      selectAll.indeterminate = selecionados > 0 && selecionados < total;
+
+      if (selecionados > 0) {
+        startButton.textContent = `Iniciar verificacao (${selecionados})`;
+        startButton.disabled = false;
+      } else {
+        startButton.textContent = "Selecione ao menos uma empresa";
+        startButton.disabled = true;
+      }
+
+      manualButton.disabled = selecionados === 0;
+      manualButton.textContent = selecionados > 0
+        ? `Registrar envio manual (${selecionados})`
+        : "Registrar envio manual";
+
+      removeManualButton.disabled = selecionadosManuais === 0;
+      removeManualButton.textContent = selecionadosManuais > 0
+        ? `Remover manual (${selecionadosManuais})`
+        : "Remover manual";
+    }
+
+    function montarResultadoCard(item) {
+      const podeEnviar = item.pode_enviar === "SIM"
+        || item.status_resultado === "PODE_ENVIAR"
+        || item.status_envio === "ENVIADO";
+      const nomeEmpresa = item.nome_empresa || item.backup || "-";
+      const email = item.email_contador || item.destinatario || "Nao informado";
+      const statusTexto = item.status_texto || (podeEnviar ? "Pode fazer o envio" : "Nao pode fazer o envio");
+      const observacao = item.acao_recomendada || "";
+
+      return `
+        <article class="send-card">
+          <div>
+            <strong>${escapeHtml(nomeEmpresa)}</strong>
+            <span class="subline">${escapeHtml(item.backup || "-")}</span>
+            <span class="subline">${escapeHtml(email)}</span>
+            <span class="subline">${escapeHtml(observacao)}</span>
+          </div>
+          <div class="send-actions">
+            <span class="pill ${podeEnviar ? "pill-good" : "pill-bad"}">${escapeHtml(statusTexto)}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderStatus(data) {
+      helpAssistantStatusSnapshot = data || {};
+      const progresso = data.progresso || {};
+      const resumo = data.resumo_geral || {};
+      const arquivos = data.arquivos || {};
+      const percentual = Number(progresso.percentual || 0);
+      const status = data.status_execucao || "aguardando";
+      const arquivosGerados = Object.entries(arquivos).filter(([, caminho]) => Boolean(caminho));
+      const progressoGeral = resolverResumoProgressoGeral(data);
+
+      document.getElementById("global-progress-title").textContent = progressoGeral.titulo || "Aguardando inicio do fluxo";
+      document.getElementById("global-progress-fill").style.width = `${limitarPercentual(progressoGeral.percentual).toFixed(1)}%`;
+      document.getElementById("global-progress-percent").textContent = `${limitarPercentual(progressoGeral.percentual).toFixed(1)}%`;
+      document.getElementById("global-progress-count").textContent = progressoGeral.contagem || "Sem atividade";
+      document.getElementById("global-progress-status").textContent = progressoGeral.detalhe || "Sem atividade.";
+      const badgeGeral = document.getElementById("global-progress-badge");
+      badgeGeral.className = `status-badge ${statusClass(progressoGeral.status)}`;
+      badgeGeral.textContent = statusLabel(progressoGeral.status);
+
+      document.getElementById("progress-fill").style.width = `${Math.max(0, Math.min(100, percentual))}%`;
+      document.getElementById("progress-percent").textContent = `${percentual.toFixed(1)}%`;
+      document.getElementById("progress-count").textContent = `${progresso.atual || 0}/${progresso.total || 0} etapas`;
+      document.getElementById("mensagem").textContent = data.mensagem || "Sem mensagem";
+      document.getElementById("progress-status").textContent = progresso.status || "Sem atividade.";
+      document.getElementById("periodo").textContent = `${data.periodo?.inicio || "-"} ate ${data.periodo?.fim || "-"}`;
+      document.getElementById("iniciado-em").textContent = data.iniciado_em || "-";
+      document.getElementById("atualizado-em").textContent = data.atualizado_em || "-";
+      document.getElementById("finalizado-em").textContent = data.finalizado_em || "-";
+      const badge = document.getElementById("status-badge");
+      badge.className = `status-badge ${statusClass(status)}`;
+      badge.textContent = statusLabel(status);
+
+      document.getElementById("metric-bases-encontradas").textContent = resumo.bases_encontradas || 0;
+      document.getElementById("metric-bases-processadas").textContent = resumo.bases_processadas || 0;
+      document.getElementById("metric-bases-aptas").textContent = resumo.bases_aptas_envio || 0;
+      document.getElementById("metric-bases-bloqueadas").textContent = resumo.bases_bloqueadas || 0;
+      document.getElementById("metric-bases-sem-email").textContent = resumo.bases_sem_email || 0;
+
+      document.getElementById("files-list").innerHTML = arquivosGerados.length
+        ? arquivosGerados.map(montarArquivoCard).join("")
+        : `<div class="list-placeholder">Nenhum arquivo gerado ainda.</div>`;
+
+      const bases = Array.isArray(data.bases) ? data.bases : [];
+      resumoBasesAtuais = bases;
+      const resultados = Array.isArray(data.resultados)
+        ? data.resultados
+        : (Array.isArray(data.envios) ? data.envios : []);
+      const bloqueios = resultados.filter((item) => !empresaPodeEnviar(item));
+      const liberadas = resultados.filter((item) => empresaPodeEnviar(item));
+      emailContabilidadeEmpresasDisponiveis = liberadas;
+      emailContabilidadeLiberadas = liberadas.filter((item) => empresaPodeEnviarContabilidade(item)).length;
+      const portalBackupMes = data.portal_backup_mes || {};
+      const emailContabilidadeTeste = data.email_contabilidade_teste || {};
+      const empresasSemBackupMes = Array.isArray(portalBackupMes.empresas_sem_backup_mes)
+        ? portalBackupMes.empresas_sem_backup_mes
+        : [];
+
+      document.getElementById("bases-body").innerHTML = bases.length
+        ? bases.map((item, indice) => montarResumoLinha(item, indice)).join("")
+        : `<tr><td colspan="5" class="empty-row">Nenhuma base analisada ainda.</td></tr>`;
+
+      document.getElementById("bloqueios-resumo").textContent = bloqueios.length
+        ? `Empresas bloqueadas: ${bloqueios.length}`
+        : "Nenhuma empresa bloqueada.";
+
+      document.getElementById("bloqueios-list").innerHTML = bloqueios.length
+        ? bloqueios.map(montarBloqueioLinha).join("")
+        : `<div class="list-placeholder">Nenhuma empresa bloqueada.</div>`;
+
+      document.getElementById("liberadas-resumo").textContent = liberadas.length
+        ? `Empresas liberadas: ${liberadas.length}`
+        : "Nenhuma empresa liberada.";
+
+      document.getElementById("liberadas-list").innerHTML = liberadas.length
+        ? liberadas.map(montarLiberacaoLinha).join("")
+        : `<div class="list-placeholder">Nenhuma empresa liberada.</div>`;
+
+      document.getElementById("envios").innerHTML = resultados.length
+        ? resultados.map(montarResultadoCard).join("")
+        : "Nenhum resultado registrado ainda.";
+
+      renderEmailContabilidade(emailContabilidadeTeste);
+
+      const backupMesResumo = document.getElementById("backup-mes-resumo");
+      const backupStatusExecucao = portalBackupMes.status_execucao || "aguardando";
+      const backupMensagemTratada = tratarMensagemBackupPortal(portalBackupMes.mensagem);
+      const backupCredenciaisInvalidas = mensagemIndicaCredenciaisInvalidas(portalBackupMes.mensagem);
+      const backupMensagemConclusaoPadrao = "Verificacao de backup do mes concluida.";
+      const backupProgresso = portalBackupMes.progresso || {};
+      const backupPercentual = Number(backupProgresso.percentual || 0);
+      const backupAtual = Number(backupProgresso.atual || 0);
+      const backupTotal = Number(
+        backupProgresso.total || portalBackupMes.total_planilha || empresasSemBackupMes.length || 0
+      );
+      backupMesResumo.className = panelNoteClass(backupStatusExecucao);
+      if (backupStatusExecucao === "erro" && backupMensagemTratada) {
+        backupMesResumo.textContent = backupMensagemTratada;
+      } else if (backupStatusExecucao === "executando" && backupMensagemTratada) {
+        backupMesResumo.textContent = backupMensagemTratada;
+      } else if (portalBackupMes.atualizado_em) {
+        const resumoBackup = [
+          `Sem backup: ${portalBackupMes.total_sem_backup_mes || 0}`,
+          `Com backup: ${portalBackupMes.total_com_backup_mes || 0}`,
+          `Atualizado em ${portalBackupMes.atualizado_em}`,
+        ];
+        if (
+          backupMensagemTratada
+          && backupMensagemTratada !== backupMensagemConclusaoPadrao
+        ) {
+          resumoBackup.push(backupMensagemTratada);
+        }
+        backupMesResumo.textContent = resumoBackup.join(" | ");
+      } else {
+        backupMesResumo.textContent = backupMensagemTratada || "Aguardando verificacao do portal.";
+      }
+
+      document.getElementById("backup-progress-fill").style.width =
+        `${Math.max(0, Math.min(100, backupPercentual))}%`;
+      document.getElementById("backup-progress-percent").textContent = `${backupPercentual.toFixed(1)}%`;
+      document.getElementById("backup-progress-count").textContent = `${backupAtual}/${backupTotal} empresas`;
+      document.getElementById("backup-progress-status").textContent =
+        backupProgresso.status || backupMensagemTratada || "Aguardando verificacao do portal.";
+
+      const backupRuntime = document.getElementById("backup-process-runtime");
+      if (backupStatusExecucao === "erro" && backupMensagemTratada) {
+        backupRuntime.textContent = backupMensagemTratada;
+      }
+
+      const backupBadge = document.getElementById("backup-process-badge");
+      if (backupStatusExecucao === "erro") {
+        backupBadge.className = `status-badge ${statusClass("erro")}`;
+        backupBadge.textContent = backupCredenciaisInvalidas ? "Credenciais invalidas" : "Erro";
+      }
+
+      document.getElementById("backup-mes-list").innerHTML = empresasSemBackupMes.length
+        ? empresasSemBackupMes.map(montarEmpresaSemBackup).join("")
+        : `<div class="list-placeholder">Nenhuma empresa sem backup do mes atual.</div>`;
+
+      atualizarContextoAjuda();
+    }
+
+    function renderMeta(data) {
+      helpAssistantMetaSnapshot = data || {};
+      const processInfo = data.xml_process || data.process || {};
+      const backupProcessInfo = data.backup_process || {};
+      const algumProcessoRodando = Boolean(processInfo.running || backupProcessInfo.running);
+      emailContabilidadeBloqueado = algumProcessoRodando;
+      emailContabilidadeDestinoPadrao = data.accounting_email_test_recipient || emailContabilidadeDestinoPadrao;
+      document.getElementById("access-url").textContent = data.access_url || window.location.origin;
+
+      const startButton = document.getElementById("start-process-btn");
+      const stopButton = document.getElementById("stop-process-btn");
+      const startBackupsButton = document.getElementById("start-backups-btn");
+      const stopBackupsButton = document.getElementById("stop-backups-btn");
+      const backupLoginInput = document.getElementById("backup-modal-login");
+      const backupPasswordInput = document.getElementById("backup-modal-password");
+      const clearButton = document.getElementById("clear-records-btn");
+      const controleEnviosMeta = document.getElementById("controle-envios-meta");
+      backupCredentialsConfigured = Boolean(data.backup_credentials_configured);
+      startButton.disabled = Boolean(processInfo.running);
+      stopButton.disabled = !processInfo.running;
+      startBackupsButton.disabled = Boolean(backupProcessInfo.running);
+      stopBackupsButton.disabled = !backupProcessInfo.running;
+      if (backupLoginInput) {
+        backupLoginInput.disabled = Boolean(backupProcessInfo.running);
+      }
+      if (backupPasswordInput) {
+        backupPasswordInput.disabled = Boolean(backupProcessInfo.running);
+      }
+      clearButton.disabled = algumProcessoRodando;
+      startButton.textContent = processInfo.running ? "Processamento em andamento" : "Iniciar processamento";
+      stopButton.textContent = processInfo.running
+        ? (processInfo.stop_requested ? "Parando..." : "Parar processamento")
+        : "Parar processamento";
+      startBackupsButton.textContent = backupProcessInfo.running ? "Verificacao em andamento" : "Iniciar";
+      stopBackupsButton.textContent = backupProcessInfo.running
+        ? (backupProcessInfo.stop_requested ? "Parando..." : "Parar verificacao")
+        : "Parar verificacao";
+      clearButton.textContent = algumProcessoRodando ? "Limpeza indisponivel" : "Limpar registros";
+
+      const runtime = document.getElementById("process-runtime");
+      runtime.textContent = runtimeLabel(processInfo);
+
+      const backupRuntime = document.getElementById("backup-process-runtime");
+      const portalBackupStatusAtual = helpAssistantStatusSnapshot?.portal_backup_mes || {};
+      const backupMensagemAtual = tratarMensagemBackupPortal(portalBackupStatusAtual.mensagem);
+      const credenciaisInvalidasBackup = mensagemIndicaCredenciaisInvalidas(portalBackupStatusAtual.mensagem);
+      backupRuntime.textContent = runtimeLabel(backupProcessInfo, {
+        running: "Verificacao do backup do mes em andamento",
+        stopping: "Parando verificacao do backup do mes...",
+        stopped: "Ultima verificacao foi interrompida manualmente",
+        error: "Ultima verificacao terminou com erro",
+        completed: "Ultima verificacao concluida",
+        exitPrefix: "Ultima verificacao finalizou com codigo ",
+      });
+      if (!backupProcessInfo.running && backupMensagemAtual) {
+        backupRuntime.textContent = backupMensagemAtual;
+      }
+      if (
+        !data.backup_credentials_configured
+        && !backupProcessInfo.running
+        && !backupProcessInfo.error
+        && (backupProcessInfo.exit_code === null || backupProcessInfo.exit_code === undefined)
+      ) {
+        backupRuntime.textContent = "Clique em Iniciar para informar login e senha no popup";
+      }
+
+      const backupBadge = document.getElementById("backup-process-badge");
+      const backupStatus = backupProcessInfo.running
+        ? "executando"
+        : (backupProcessInfo.error || (backupProcessInfo.exit_code !== null && backupProcessInfo.exit_code !== 0))
+          ? "erro"
+          : backupProcessInfo.exit_code === 0
+            ? "concluido"
+            : "aguardando";
+      backupBadge.className = `status-badge ${statusClass(backupStatus)}`;
+      backupBadge.textContent = credenciaisInvalidasBackup && backupStatus === "erro"
+        ? "Credenciais invalidas"
+        : statusLabel(backupStatus);
+
+      controleEnviosMeta.innerHTML = `
+        <article class="email-test-card">
+          <span class="email-test-label">BD interno</span>
+          <strong>${escapeHtml(data.internal_delivery_control_db || "processo/monitor_data/controle_envios_xml.db")}</strong>
+          <span class="subline">Esse banco guarda quem ja foi enviado no mes atual.</span>
+        </article>
+        <article class="email-test-card">
+          <span class="email-test-label">Origem automatica</span>
+          <strong>Gerenciador e Monitor</strong>
+          <span class="subline">O monitor sincroniza os envios do gerenciador e grava os envios feitos por ele.</span>
+        </article>
+        <article class="email-test-card">
+          <span class="email-test-label">Registro manual</span>
+          <strong>Popup Verificar backup do mes</strong>
+          <span class="subline">Selecione a empresa e use os botoes Registrar envio manual ou Remover manual.</span>
+        </article>
+      `;
+
+      atualizarBotaoEmailContabilidade();
+    }
+
+    function abrirModalConfirmacao({ title, text, confirmLabel, confirmClass, onConfirm }) {
+      const modal = document.getElementById("confirm-modal");
+      const confirmButton = document.getElementById("confirm-action-btn");
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-text").textContent = text;
+      confirmButton.textContent = confirmLabel;
+      confirmButton.dataset.defaultLabel = confirmLabel;
+      confirmButton.className = confirmClass;
+      confirmButton.disabled = false;
+      confirmActionHandler = onConfirm;
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      confirmButton.focus();
+    }
+
+    function restaurarModalConfirmacao() {
+      const confirmButton = document.getElementById("confirm-action-btn");
+      confirmButton.disabled = false;
+      confirmButton.textContent = confirmButton.dataset.defaultLabel || "Confirmar";
+    }
+
+    function fecharModalConfirmacao(forcar = false) {
+      const confirmButton = document.getElementById("confirm-action-btn");
+      if (!forcar && confirmButton.disabled) {
+        return;
+      }
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      restaurarModalConfirmacao();
+      confirmActionHandler = null;
+    }
+
+    function abrirModalPreviewBackups() {
+      const modal = document.getElementById("backup-preview-modal");
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+    }
+
+    function fecharModalPreviewBackups(forcar = false) {
+      const startButton = document.getElementById("backup-preview-start-btn");
+      if (!forcar && startButton.disabled && startButton.dataset.loading === "true") {
+        return;
+      }
+      const modal = document.getElementById("backup-preview-modal");
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function preencherModalPreviewBackups(data, { selecaoAtual = null } = {}) {
+      backupPreviewData = data;
+      const empresasOrdenadas = ordenarEmpresasPreview(Array.isArray(data.empresas) ? data.empresas : []);
+      backupPreviewData.empresas = empresasOrdenadas.map((item) => {
+        const codigo = String(item?.codigo || "").trim();
+        if (!codigo || !(selecaoAtual instanceof Map) || !selecaoAtual.has(codigo) || item?.ativo === "NAO") {
+          return item;
+        }
+        return {
+          ...item,
+          selecionada_inicialmente: selecaoAtual.get(codigo) ? "SIM" : "NAO",
+        };
+      });
+      const totalProcessamento = Number(data.total_processamento || 0);
+      const totalJaEnviadoMes = Number(data.total_ja_enviado_mes || 0);
+      const totalPendentesMes = Number(data.total_pendentes_mes || 0);
+      const totalEmpresasInativas = Number(data.total_empresas_inativas || 0);
+      const periodoInicio = formatarDataIso(data.periodo_envios_inicio || "");
+      const periodoFim = formatarDataIso(data.periodo_envios_fim_inclusivo || "");
+      document.getElementById("backup-preview-text").textContent =
+        `A lista mostra ${totalProcessamento} empresas do gerenciador, mas somente as ${totalPendentesMes} pendentes ficam selecionadas para verificar o backup do mes. `
+        + `${totalJaEnviadoMes} ja enviadas entre ${periodoInicio} e ${periodoFim} ficam desmarcadas no BD interno. `
+        + `Se alguma tiver sido enviada fora do monitor, use o registro manual.`
+        + (totalEmpresasInativas > 0 ? ` Empresas inativas ficam visiveis, mas nao entram na selecao.` : "")
+        + " Depois da verificacao, o processamento das bases comecara automaticamente.";
+      document.getElementById("backup-preview-meta").innerHTML = `
+        <span><strong>Ja enviadas no mes:</strong> ${escapeHtml(String(totalJaEnviadoMes))}</span>
+        <span><strong>Pendentes para verificar:</strong> ${escapeHtml(String(totalPendentesMes))}</span>
+        <span><strong>Inativas ignoradas:</strong> ${escapeHtml(String(totalEmpresasInativas))}</span>
+      `;
+      document.getElementById("backup-preview-body").innerHTML = Array.isArray(backupPreviewData.empresas) && backupPreviewData.empresas.length
+        ? backupPreviewData.empresas.map(montarLinhaPreviewBackup).join("")
+        : `<tr><td colspan="4" class="empty-row">Nenhuma empresa encontrada no banco.</td></tr>`;
+
+      const missingBox = document.getElementById("backup-preview-missing");
+      if (Array.isArray(data.codigos_nao_encontrados) && data.codigos_nao_encontrados.length) {
+        missingBox.classList.remove("hidden");
+        missingBox.textContent = `Codigos nao encontrados no banco: ${data.codigos_nao_encontrados.join(", ")}`;
+      } else {
+        missingBox.classList.add("hidden");
+        missingBox.textContent = "";
+      }
+
+      atualizarSelecaoPreviewBackups();
+    }
+
+    function formatarContagemDetalhe(valor) {
+      const numero = Number(valor || 0);
+      return Number.isFinite(numero) ? String(numero) : "0";
+    }
+
+    function abrirModalDetalhesResumo(item) {
+      if (!item) {
+        return;
+      }
+
+      const modal = document.getElementById("resumo-detalhes-modal");
+      const nomeEmpresa = item.nome_empresa || "-";
+      const codigoEmpresa = extrairCodigoEmpresa(item);
+      const email = item.email_contador || "Nao informado";
+      const cnpj = item.cnpj_empresa || "Nao informado";
+      const documentos = item.documentos_configurados || "-";
+
+      document.getElementById("resumo-detalhes-title").textContent = `${codigoEmpresa} - ${nomeEmpresa}`;
+      document.getElementById("resumo-detalhes-text").textContent = "Totais encontrados no resumo da base processada.";
+      document.getElementById("resumo-detalhes-meta").innerHTML = `
+        <span><strong>Base:</strong> ${escapeHtml(item.backup || "-")}</span>
+        <span><strong>CNPJ:</strong> ${escapeHtml(cnpj)}</span>
+        <span><strong>E-mail contador:</strong> ${escapeHtml(email)}</span>
+        <span><strong>Documentos configurados:</strong> ${escapeHtml(documentos)}</span>
+      `;
+      document.getElementById("resumo-detalhes-nfe-autorizadas").textContent = formatarContagemDetalhe(item.nfe_autorizadas);
+      document.getElementById("resumo-detalhes-nfe-canceladas").textContent = formatarContagemDetalhe(item.nfe_canceladas);
+      document.getElementById("resumo-detalhes-nfe-digitacao").textContent = formatarContagemDetalhe(item.nfe_digitacao);
+      document.getElementById("resumo-detalhes-nfce-autorizadas").textContent = formatarContagemDetalhe(item.nfce_autorizadas);
+      document.getElementById("resumo-detalhes-nfce-canceladas").textContent = formatarContagemDetalhe(item.nfce_canceladas);
+      document.getElementById("resumo-detalhes-nfce-digitacao").textContent = formatarContagemDetalhe(item.nfce_digitacao);
+      document.getElementById("resumo-detalhes-nfce-aguardando").textContent = formatarContagemDetalhe(item.nfce_aguardando);
+
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      document.getElementById("resumo-detalhes-close-btn").focus();
+    }
+
+    function fecharModalDetalhesResumo() {
+      const modal = document.getElementById("resumo-detalhes-modal");
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function abrirModalEmailContabilidade() {
+      const modal = document.getElementById("email-contabilidade-modal");
+      const body = document.getElementById("email-contabilidade-body");
+      const meta = document.getElementById("email-contabilidade-meta-modal");
+      const note = document.getElementById("email-contabilidade-note");
+      const selecionaveis = emailContabilidadeEmpresasDisponiveis.filter((item) => empresaPodeEnviarContabilidade(item));
+      const indisponiveis = emailContabilidadeEmpresasDisponiveis.length - selecionaveis.length;
+
+      body.innerHTML = emailContabilidadeEmpresasDisponiveis.length
+        ? emailContabilidadeEmpresasDisponiveis.map(montarLinhaEmailContabilidade).join("")
+        : `<tr><td colspan="5" class="empty-row">Nenhuma empresa liberada para envio.</td></tr>`;
+      meta.innerHTML = `
+        <span><strong>Empresas prontas:</strong> ${escapeHtml(String(selecionaveis.length))}</span>
+        <span><strong>Destino:</strong> ${escapeHtml(emailContabilidadeDestinoPadrao)}</span>
+        <span><strong>Observacao:</strong> cada empresa selecionada sera enviada para o e-mail do contador cadastrado nela.</span>
+      `;
+
+      if (indisponiveis > 0) {
+        note.classList.remove("hidden");
+        note.textContent = `${indisponiveis} empresa(s) liberada(s) ficaram indisponiveis no envio porque estao sem e-mail do contador ou sem backup associado.`;
+      } else {
+        note.classList.add("hidden");
+        note.textContent = "";
+      }
+
+      document.getElementById("email-contabilidade-select-all").checked = true;
+      document.getElementById("email-contabilidade-select-all").indeterminate = false;
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      atualizarSelecaoEmailContabilidade();
+      document.getElementById("email-contabilidade-start-btn").focus();
+    }
+
+    function fecharModalEmailContabilidade(forcar = false) {
+      if (!forcar && emailContabilidadeSolicitando) {
+        return;
+      }
+      const modal = document.getElementById("email-contabilidade-modal");
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    function abrirFluxoEmailContabilidade() {
+      if (emailContabilidadeBloqueado || emailContabilidadeSolicitando || !emailContabilidadeLiberadas) {
+        atualizarBotaoEmailContabilidade();
+        return;
+      }
+      abrirModalEmailContabilidade();
+    }
+
+    async function recarregarModalPreviewBackups() {
+      const selecaoAtual = coletarSelecaoAtualPreviewBackups();
+      const response = await fetch("/api/backup-empresas", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Nao foi possivel recarregar a grade de empresas.");
+      }
+      backupPreviewData = data;
+
+      for (const codigo of Array.from(backupPreviewExtraCodes.values())) {
+        try {
+          const empresaExtra = await consultarEmpresaExtraPreview(codigo);
+          mesclarEmpresaExtraPreview(empresaExtra, { forcarSelecionada: true });
+          selecaoAtual.set(codigo, true);
+        } catch {
+          backupPreviewExtraCodes.delete(codigo);
+        }
+      }
+
+      preencherModalPreviewBackups(backupPreviewData, { selecaoAtual });
+    }
+
+    async function abrirFluxoBackups() {
+      const startButton = document.getElementById("start-backups-btn");
+      const previewStartButton = document.getElementById("backup-preview-start-btn");
+      const previewBody = document.getElementById("backup-preview-body");
+      const previewMeta = document.getElementById("backup-preview-meta");
+      const previewText = document.getElementById("backup-preview-text");
+      const missingBox = document.getElementById("backup-preview-missing");
+      const credentialsNote = document.getElementById("backup-preview-credentials-note");
+      const loginInput = document.getElementById("backup-modal-login");
+
+      startButton.disabled = true;
+      startButton.textContent = "Carregando grade...";
+      previewStartButton.disabled = true;
+      previewStartButton.dataset.loading = "true";
+      previewStartButton.textContent = "Carregando...";
+      previewText.textContent = "Informe as credenciais do portal, confira as empresas selecionadas e inicie a verificacao.";
+      if (backupCredentialsConfigured) {
+        credentialsNote.classList.remove("hidden");
+        credentialsNote.textContent = "Se preferir, deixe login e senha em branco para usar as credenciais padrao configuradas no ambiente.";
+      } else {
+        credentialsNote.classList.remove("hidden");
+        credentialsNote.textContent = "Preencha login e senha do portal para continuar.";
+      }
+      previewMeta.innerHTML = "";
+      backupPreviewExtraCodes = new Set();
+      limparCampoEmpresaExtraPreview();
+      definirMensagemEmpresaExtraPreview("");
+      previewBody.innerHTML = `<tr><td colspan="4" class="empty-row">Carregando empresas...</td></tr>`;
+      missingBox.classList.add("hidden");
+      missingBox.textContent = "";
+      document.getElementById("backup-preview-select-all").checked = true;
+      document.getElementById("backup-preview-select-all").indeterminate = false;
+      abrirModalPreviewBackups();
+
+      try {
+        const response = await fetch("/api/backup-empresas", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel carregar a grade de empresas da verificacao.");
+        }
+
+        preencherModalPreviewBackups(data);
+        previewStartButton.dataset.loading = "false";
+        if (loginInput && !String(loginInput.value || "").trim()) {
+          loginInput.focus();
+        } else {
+          previewStartButton.focus();
+        }
+      } catch (error) {
+        fecharModalPreviewBackups(true);
+        alert(error.message || "Erro ao carregar a grade de empresas.");
+      } finally {
+        await carregarMeta();
+      }
+
+      atualizarContextoAjuda();
+    }
+
+    function confirmarRegistroManualPreview(action) {
+      const selectedCodes = obterCodigosSelecionadosPreview();
+      if (!selectedCodes.length) {
+        alert("Selecione pelo menos uma empresa na grade antes de alterar o registro manual.");
+        return;
+      }
+
+      const isRemove = action === "remove";
+      abrirModalConfirmacao({
+        title: isRemove ? "Remover registro manual?" : "Registrar envio manual?",
+        text: isRemove
+          ? "As empresas selecionadas terao apenas os lancamentos manuais removidos do BD interno. Registros vindos do gerenciador ou do monitor serao mantidos."
+          : "As empresas selecionadas serao marcadas como ja enviadas no mes atual no BD interno do monitor. Use isso quando o envio tiver sido feito fora do monitor.",
+        confirmLabel: isRemove ? "Sim, remover manual" : "Sim, registrar manual",
+        confirmClass: isRemove ? "danger-button" : "warn-button",
+        onConfirm: async () => {
+          await executarRegistroManualPreview(action);
+        },
+      });
+    }
+
+    async function executarRegistroManualPreview(action) {
+      const selectedCodes = obterCodigosSelecionadosPreview();
+      const manualButton = document.getElementById("backup-preview-manual-btn");
+      const removeManualButton = document.getElementById("backup-preview-remove-manual-btn");
+      const startButton = document.getElementById("backup-preview-start-btn");
+      const confirmButton = document.getElementById("confirm-action-btn");
+      const isRemove = action === "remove";
+
+      if (!selectedCodes.length) {
+        alert("Selecione pelo menos uma empresa na grade antes de alterar o registro manual.");
+        return;
+      }
+
+      manualButton.disabled = true;
+      removeManualButton.disabled = true;
+      startButton.disabled = true;
+      confirmButton.disabled = true;
+      confirmButton.textContent = isRemove ? "Removendo..." : "Registrando...";
+
+      try {
+        const response = await fetch("/api/manual-backup-send", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            action,
+            selected_codes: selectedCodes,
+          }),
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel atualizar o registro manual.");
+        }
+
+        await recarregarModalPreviewBackups();
+        await carregarMeta();
+        fecharModalConfirmacao(true);
+        alert(data.message || (isRemove ? "Registro manual removido." : "Registro manual atualizado."));
+      } catch (error) {
+        alert(error.message || "Erro ao atualizar o registro manual.");
+      } finally {
+        restaurarModalConfirmacao();
+        atualizarSelecaoPreviewBackups();
+      }
+    }
+
+    async function carregarStatus() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Falha ao carregar status");
+        }
+        const data = await response.json();
+        renderStatus(data);
+        return data;
+      } catch (error) {
+        console.error(error);
+        return null;
+      }
+    }
+
+    async function carregarMeta() {
+      try {
+        const response = await fetch("/api/meta", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Falha ao carregar metadados");
+        }
+        const data = await response.json();
+        renderMeta(data);
+        return data;
+      } catch (error) {
+        document.getElementById("access-url").textContent = window.location.origin;
+        console.error(error);
+        return null;
+      }
+    }
+
+    async function limparRegistrosAutomaticamenteNaEntrada() {
+      if (autoClearCheckedOnLoad) {
+        return;
+      }
+
+      autoClearCheckedOnLoad = true;
+      const meta = await carregarMeta();
+      if (!meta) {
+        await carregarStatus();
+        return;
+      }
+      const processamentoRodando = Boolean(meta?.xml_process?.running || meta?.process?.running);
+      const backupRodando = Boolean(meta?.backup_process?.running);
+      const envioRodando = Boolean(meta?.accounting_email_test_running);
+
+      if (processamentoRodando || backupRodando || envioRodando) {
+        await carregarStatus();
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/clear", {
+          method: "POST",
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          console.error(data.message || "Nao foi possivel limpar automaticamente os registros.");
+        }
+      } catch (error) {
+        console.error(error);
+      }
+
+      await carregarMeta();
+      await carregarStatus();
+    }
+
+    async function inicializarPainel() {
+      await limparRegistrosAutomaticamenteNaEntrada();
+      if (!tutorialBoasVindasJaMostrado()) {
+        abrirModalBoasVindasTutorial();
+      }
+    }
+
+    async function iniciarProcesso() {
+      const startButton = document.getElementById("start-process-btn");
+      startButton.disabled = true;
+      startButton.textContent = "Iniciando...";
+
+      try {
+        const response = await fetch("/api/start", {
+          method: "POST",
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel iniciar o processamento.");
+        }
+
+        await carregarMeta();
+        await carregarStatus();
+      } catch (error) {
+        alert(error.message || "Erro ao iniciar processamento.");
+        await carregarMeta();
+      }
+    }
+
+    async function iniciarBackups() {
+      const previewStartButton = document.getElementById("backup-preview-start-btn");
+      let credentials = null;
+      const selectedCodes = obterCodigosSelecionadosPreview();
+
+      try {
+        credentials = validarCredenciaisBackupFormulario();
+      } catch (error) {
+        alert(error.message || "Preencha login e senha para continuar.");
+        return;
+      }
+
+      if (!selectedCodes.length) {
+        alert("Selecione pelo menos uma empresa na grade antes de iniciar a verificacao.");
+        return;
+      }
+
+      previewStartButton.disabled = true;
+      previewStartButton.dataset.loading = "true";
+      previewStartButton.textContent = "Iniciando verificacao...";
+
+      try {
+        const response = await fetch("/api/start-backups", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            ...credentials,
+            selected_codes: selectedCodes,
+          }),
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel iniciar a verificacao do backup do mes.");
+        }
+
+        fecharModalPreviewBackups(true);
+        await carregarMeta();
+        await carregarStatus();
+      } catch (error) {
+        alert(error.message || "Erro ao iniciar a verificacao do backup do mes.");
+        await carregarMeta();
+      } finally {
+        previewStartButton.dataset.loading = "false";
+        atualizarSelecaoPreviewBackups();
+      }
+    }
+
+    async function enviarTesteContabilidade() {
+      const startButton = document.getElementById("email-contabilidade-start-btn");
+      const selectedBackups = obterBackupsSelecionadosEmailContabilidade();
+
+      if (!selectedBackups.length) {
+        document.getElementById("email-contabilidade-select-all")?.focus();
+        alert("Selecione pelo menos uma empresa para enviar para a contabilidade.");
+        return;
+      }
+
+      emailContabilidadeSolicitando = true;
+      startButton.disabled = true;
+      startButton.textContent = "Enviando...";
+      atualizarBotaoEmailContabilidade();
+
+      try {
+        const response = await fetch("/api/send-accounting-test", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            selected_backups: selectedBackups,
+          }),
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel preparar o envio para a contabilidade.");
+        }
+
+        fecharModalEmailContabilidade(true);
+        await carregarMeta();
+        await carregarStatus();
+      } catch (error) {
+        alert(error.message || "Erro ao preparar o envio para a contabilidade.");
+        await carregarStatus();
+        await carregarMeta();
+      } finally {
+        emailContabilidadeSolicitando = false;
+        startButton.disabled = false;
+        startButton.textContent = "Enviar e-mail";
+        atualizarBotaoEmailContabilidade();
+      }
+    }
+
+    function confirmarLimparRegistros() {
+      abrirModalConfirmacao({
+        title: "Limpar registros do monitor?",
+        text: "Isso vai zerar os dados exibidos no painel e limpar o arquivo de status atual. Essa acao nao pode ser desfeita.",
+        confirmLabel: "Sim, limpar",
+        confirmClass: "danger-button",
+        onConfirm: limparRegistros,
+      });
+    }
+
+    async function limparRegistros() {
+      const confirmButton = document.getElementById("confirm-action-btn");
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Limpando...";
+
+      try {
+        const response = await fetch("/api/clear", {
+          method: "POST",
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel limpar os registros.");
+        }
+
+        fecharModalConfirmacao(true);
+        await carregarMeta();
+        await carregarStatus();
+      } catch (error) {
+        alert(error.message || "Erro ao limpar os registros.");
+      } finally {
+        restaurarModalConfirmacao();
+      }
+    }
+
+    function confirmarPararProcesso() {
+      abrirModalConfirmacao({
+        title: "Parar o processamento?",
+        text: "Isso vai interromper o processamento em andamento iniciado pelo monitor. A execucao atual pode ficar incompleta.",
+        confirmLabel: "Sim, parar",
+        confirmClass: "warn-button",
+        onConfirm: pararProcesso,
+      });
+    }
+
+    function confirmarPararBackups() {
+      abrirModalConfirmacao({
+        title: "Parar a verificacao do backup do mes?",
+        text: "Isso vai interromper a verificacao iniciada pelo monitor. A coleta atual pode ficar incompleta.",
+        confirmLabel: "Sim, parar verificacao",
+        confirmClass: "warn-button",
+        onConfirm: pararBackups,
+      });
+    }
+
+    async function pararProcesso() {
+      const stopButton = document.getElementById("stop-process-btn");
+      const confirmButton = document.getElementById("confirm-action-btn");
+      stopButton.disabled = true;
+      stopButton.textContent = "Parando...";
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Parando...";
+
+      try {
+        const response = await fetch("/api/stop", {
+          method: "POST",
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel interromper o processamento.");
+        }
+
+        fecharModalConfirmacao(true);
+        await carregarMeta();
+      } catch (error) {
+        alert(error.message || "Erro ao interromper o processamento.");
+        await carregarMeta();
+      } finally {
+        restaurarModalConfirmacao();
+      }
+    }
+
+    async function pararBackups() {
+      const stopButton = document.getElementById("stop-backups-btn");
+      const confirmButton = document.getElementById("confirm-action-btn");
+      stopButton.disabled = true;
+      stopButton.textContent = "Parando...";
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Parando...";
+
+      try {
+        const response = await fetch("/api/stop-backups", {
+          method: "POST",
+          cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(data.message || "Nao foi possivel interromper a verificacao do backup do mes.");
+        }
+
+        fecharModalConfirmacao(true);
+        await carregarMeta();
+      } catch (error) {
+        alert(error.message || "Erro ao interromper a verificacao do backup do mes.");
+        await carregarMeta();
+      } finally {
+        restaurarModalConfirmacao();
+      }
+    }
+
+    inicializarPainel();
+    document.getElementById("start-process-btn").addEventListener("click", iniciarProcesso);
+    document.getElementById("stop-process-btn").addEventListener("click", confirmarPararProcesso);
+    document.getElementById("start-backups-btn").addEventListener("click", abrirFluxoBackups);
+    document.getElementById("stop-backups-btn").addEventListener("click", confirmarPararBackups);
+    document.getElementById("send-accounting-email-btn").addEventListener("click", abrirFluxoEmailContabilidade);
+    document.getElementById("clear-records-btn").addEventListener("click", confirmarLimparRegistros);
+    document.getElementById("welcome-tutorial-no-btn").addEventListener("click", recusarTutorialBoasVindas);
+    document.getElementById("welcome-tutorial-yes-btn").addEventListener("click", aceitarTutorialBoasVindas);
+    document.getElementById("help-assistant-toggle").addEventListener("click", alternarAjuda);
+    document.getElementById("help-assistant-close").addEventListener("click", fecharAjuda);
+    document.getElementById("help-chat-form").addEventListener("submit", enviarPerguntaAjuda);
+    document.getElementById("help-chat-suggestions").addEventListener("click", (event) => {
+      const button = event.target.closest(".help-chat-suggestion");
+      if (!button) {
+        return;
+      }
+      const pergunta = normalizarTexto(button.dataset.question || button.textContent || "").trim();
+      if (!pergunta) {
+        return;
+      }
+      adicionarMensagemAjuda("user", pergunta);
+      adicionarMensagemAjuda("assistant", responderAjuda(pergunta));
+      const input = document.getElementById("help-chat-input");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+    });
+    document.getElementById("confirm-cancel-btn").addEventListener("click", fecharModalConfirmacao);
+    document.getElementById("confirm-action-btn").addEventListener("click", async () => {
+      if (confirmActionHandler) {
+        await confirmActionHandler();
+      }
+    });
+    document.getElementById("backup-preview-select-all").addEventListener("change", (event) => {
+      const checked = Boolean(event.target.checked);
+      obterCheckboxesEmpresasBackupSelecionaveis().forEach((checkbox) => {
+        checkbox.checked = checked;
+      });
+      atualizarSelecaoPreviewBackups();
+    });
+    document.getElementById("backup-preview-body").addEventListener("change", (event) => {
+      if (event.target.classList.contains("backup-company-checkbox")) {
+        atualizarSelecaoPreviewBackups();
+      }
+    });
+    document.getElementById("backup-preview-extra-code").addEventListener("input", (event) => {
+      const valorLimpo = normalizarCodigoEmpresaExtraPreview(event.target.value);
+      if (event.target.value !== valorLimpo) {
+        event.target.value = valorLimpo;
+      }
+    });
+    document.getElementById("backup-modal-password").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        iniciarBackups();
+      }
+    });
+    document.getElementById("backup-preview-extra-code").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        adicionarEmpresaNaoListadaPreview();
+      }
+    });
+    document.getElementById("backup-preview-extra-add-btn").addEventListener("click", adicionarEmpresaNaoListadaPreview);
+    document.getElementById("bases-body").addEventListener("click", (event) => {
+      const button = event.target.closest(".details-button");
+      if (!button) {
+        return;
+      }
+      const indice = Number(button.dataset.resumoIndex);
+      if (!Number.isInteger(indice) || indice < 0) {
+        return;
+      }
+      abrirModalDetalhesResumo(resumoBasesAtuais[indice]);
+    });
+    document.getElementById("backup-preview-cancel-btn").addEventListener("click", () => fecharModalPreviewBackups(true));
+    document.getElementById("backup-preview-manual-btn").addEventListener("click", () => confirmarRegistroManualPreview("register"));
+    document.getElementById("backup-preview-remove-manual-btn").addEventListener("click", () => confirmarRegistroManualPreview("remove"));
+    document.getElementById("backup-preview-start-btn").addEventListener("click", iniciarBackups);
+    document.getElementById("email-contabilidade-cancel-btn").addEventListener("click", () => fecharModalEmailContabilidade(true));
+    document.getElementById("email-contabilidade-start-btn").addEventListener("click", enviarTesteContabilidade);
+    document.getElementById("email-contabilidade-select-all").addEventListener("change", (event) => {
+      const checked = Boolean(event.target.checked);
+      obterCheckboxesEmpresasEmailContabilidadeSelecionaveis().forEach((checkbox) => {
+        checkbox.checked = checked;
+      });
+      atualizarSelecaoEmailContabilidade();
+    });
+    document.getElementById("email-contabilidade-body").addEventListener("change", (event) => {
+      if (event.target.classList.contains("email-company-checkbox")) {
+        atualizarSelecaoEmailContabilidade();
+      }
+    });
+    document.getElementById("resumo-detalhes-close-btn").addEventListener("click", fecharModalDetalhesResumo);
+    document.getElementById("confirm-modal").addEventListener("click", (event) => {
+      if (event.target.id === "confirm-modal") {
+        fecharModalConfirmacao();
+      }
+    });
+    document.getElementById("welcome-tutorial-modal").addEventListener("click", (event) => {
+      if (event.target.id === "welcome-tutorial-modal") {
+        recusarTutorialBoasVindas();
+      }
+    });
+    document.getElementById("backup-preview-modal").addEventListener("click", (event) => {
+      if (event.target.id === "backup-preview-modal") {
+        fecharModalPreviewBackups();
+      }
+    });
+    document.getElementById("email-contabilidade-modal").addEventListener("click", (event) => {
+      if (event.target.id === "email-contabilidade-modal") {
+        fecharModalEmailContabilidade();
+      }
+    });
+    document.getElementById("resumo-detalhes-modal").addEventListener("click", (event) => {
+      if (event.target.id === "resumo-detalhes-modal") {
+        fecharModalDetalhesResumo();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        const modalBoasVindas = document.getElementById("welcome-tutorial-modal");
+        if (modalBoasVindas && !modalBoasVindas.classList.contains("hidden")) {
+          recusarTutorialBoasVindas();
+        }
+        fecharAjuda();
+        fecharModalConfirmacao();
+        fecharModalPreviewBackups();
+        fecharModalEmailContabilidade();
+        fecharModalDetalhesResumo();
+      }
+    });
+    setInterval(carregarMeta, 5000);
+    setInterval(carregarStatus, 5000);
+  </script>
+</body>
+</html>

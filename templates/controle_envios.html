@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Envios</title>
+  <link rel="stylesheet" href="/static/monitor.css">
+  <link rel="website icon" type="png" href="../static/images.png">
+</head>
+<body>
+  <div class="app-shell controle-shell">
+    <header class="hero controle-hero">
+      <div class="hero-copy controle-hero-copy">
+        <p class="eyebrow">Controle de envios</p>
+        <h1>Grade operacional mensal</h1>
+        <p class="hero-text">
+          Consulte a carteira inteira em uma tela parecida com o gerenciador, com ultimo envio, documentos, contato, cidade, e-mail da contabilidade e registro manual do mes atual.
+        </p>
+      </div>
+      <div class="hero-side controle-hero-side">
+        <div class="access-card controle-side-card">
+          <span class="access-label">Navegacao</span>
+          <div class="controle-side-actions">
+            <a class="ghost-button control-nav-button" href="/">Voltar ao monitor</a>
+            <button id="controle-refresh-btn" class="action-button" type="button">Atualizar grade</button>
+          </div>
+          <span id="controle-atualizado-em" class="access-help">Carregando dados do gerenciador...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Filtros e acoes</p>
+            <h2>Selecionar, consultar e registrar</h2>
+            <div class="controle-totalizadores" aria-label="Totalizadores da grade">
+              <article class="controle-totalizador">
+                <span class="controle-totalizador-label">Empresas ativas</span>
+                <strong id="controle-total-ativas">0</strong>
+              </article>
+              <article class="controle-totalizador controle-totalizador-enviadas">
+                <span class="controle-totalizador-label">Enviadas no mes</span>
+                <strong id="controle-total-enviadas">0</strong>
+              </article>
+              <article class="controle-totalizador controle-totalizador-pendentes">
+                <span class="controle-totalizador-label">Nao enviadas no mes</span>
+                <strong id="controle-total-pendentes">0</strong>
+              </article>
+            </div>
+          </div>
+          <div id="controle-feedback" class="panel-note panel-note-info">
+            Use a grade para marcar manualmente empresas enviadas fora do monitor.
+          </div>
+        </div>
+
+        <div class="controle-toolbar-grid">
+          <label class="field-card controle-field-card" for="controle-search">
+            <span class="field-label">Buscar por codigo, empresa, cidade ou e-mail</span>
+            <input id="controle-search" class="field-input" type="text" placeholder="Digite para filtrar a grade">
+          </label>
+          <div class="controle-filter-stack">
+            <label class="controle-check">
+              <input id="controle-only-pending" type="checkbox">
+              <span>Somente pendentes do mes</span>
+            </label>
+            <label class="controle-check">
+              <input id="controle-only-manual" type="checkbox">
+              <span>Somente registro manual</span>
+            </label>
+            <label class="controle-check">
+              <input id="controle-include-inactive" type="checkbox">
+              <span>Incluir inativas</span>
+            </label>
+          </div>
+          <div class="controle-toolbar-actions">
+            <button id="controle-register-btn" class="action-button" type="button">Registrar</button>
+            <button id="controle-remove-btn" class="ghost-button" type="button">Remover manual</button>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Grade</p>
+            <h2>Controle de envios do mes atual</h2>
+          </div>
+          <div id="controle-grid-resumo" class="panel-note">Carregando grade...</div>
+        </div>
+
+        <div class="table-wrap controle-table-wrap">
+          <table class="controle-table">
+            <thead>
+              <tr>
+                <th class="checkbox-cell col-select">
+                  <input id="controle-select-all" type="checkbox" aria-label="Selecionar todas as empresas visiveis">
+                </th>
+                <th class="col-codigo">Codigo</th>
+                <th class="col-nome">Nome</th>
+                <th class="col-observacoes">Observacoes</th>
+                <th class="col-ultimo-envio">Ultimo envio</th>
+                <th class="col-docs">Docs</th>
+                <th class="col-origem">Origem</th>
+                <th class="col-login">Login envio</th>
+                <th class="col-cidade">Cidade</th>
+                <th class="col-contato">Contato</th>
+                <th class="col-email">Email contabilidade</th>
+                <th class="col-codigo-interno">Codigo cliente</th>
+              </tr>
+            </thead>
+            <tbody id="controle-body">
+              <tr><td colspan="12" class="empty-row">Carregando empresas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="controle-footer">
+          <div id="controle-selecao" class="timeline-item">
+            <span class="timeline-label">Selecionadas</span>
+            <strong>0</strong>
+          </div>
+          <div id="controle-banco" class="timeline-item">
+            <span class="timeline-label">Banco do gerenciador</span>
+            <strong>-</strong>
+          </div>
+          <div id="controle-competencia" class="timeline-item">
+            <span class="timeline-label">Competencia</span>
+            <strong>-</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="controle-docs-modal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card controle-docs-modal-card" role="dialog" aria-modal="true" aria-labelledby="controle-docs-title">
+      <p class="panel-kicker">Selecionar os documentos fiscais</p>
+      <h2 id="controle-docs-title">Selecione os documentos fiscais</h2>
+      <p id="controle-docs-text" class="modal-text">
+        Marque os documentos antes de registrar o envio manual no controle do mes.
+      </p>
+      <div id="controle-docs-meta" class="modal-meta"></div>
+      <div class="controle-docs-options">
+        <label class="controle-doc-option">
+          <input type="checkbox" value="nfe" data-doc-option>
+          <span>NFe</span>
+        </label>
+        <label class="controle-doc-option">
+          <input type="checkbox" value="nfce" data-doc-option>
+          <span>NFCe</span>
+        </label>
+        <label class="controle-doc-option">
+          <input type="checkbox" value="cte" data-doc-option>
+          <span>CTe</span>
+        </label>
+        <label class="controle-doc-option">
+          <input type="checkbox" value="nf_entrada" data-doc-option>
+          <span>NFe de Entrada (Inotas)</span>
+        </label>
+        <label class="controle-doc-option">
+          <input type="checkbox" value="sem_movimentacao" data-doc-option>
+          <span>Sem Movimentacao</span>
+        </label>
+      </div>
+      <div id="controle-docs-note" class="modal-note hidden"></div>
+      <div class="modal-actions">
+        <button id="controle-docs-cancel-btn" class="ghost-button" type="button">Cancelar</button>
+        <button id="controle-docs-confirm-btn" class="action-button" type="button">Registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let controlePayload = null;
+    let controleItens = [];
+    let controleSelecionados = new Set();
+    let controleRegistroPendente = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function formatarDataIso(dataIso) {
+      const texto = String(dataIso || "").trim();
+      const partes = texto.split("-");
+      if (partes.length !== 3) {
+        return texto;
+      }
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function formatarDataHora(dataIso, hora) {
+      const data = formatarDataIso(dataIso);
+      const horaLimpa = String(hora || "").trim();
+      if (data && horaLimpa) {
+        return `${data} ${horaLimpa}`;
+      }
+      return data || horaLimpa || "-";
+    }
+
+    function tituloOrigem(item) {
+      if (item.enviado_mes === "SIM") {
+        return item.origem_registro_label || "Registrado";
+      }
+      return "Pendente";
+    }
+
+    function classeLinha(item) {
+      if (item.ativo !== "SIM") {
+        return "controle-row-inactive";
+      }
+      if (item.origem_registro === "manual") {
+        return "controle-row-manual";
+      }
+      if (item.enviado_mes === "SIM") {
+        return "controle-row-sent";
+      }
+      return "controle-row-pending";
+    }
+
+    function pillOrigem(item) {
+      if (item.ativo !== "SIM") {
+        return "pill pill-warn";
+      }
+      if (item.origem_registro === "manual") {
+        return "pill pill-bad";
+      }
+      if (item.enviado_mes === "SIM") {
+        return "pill pill-good";
+      }
+      return "pill pill-warn";
+    }
+
+    function podeSelecionar(item) {
+      return item.ativo === "SIM";
+    }
+
+    function montarObservacao(item) {
+      const principal = item.observacao_exibicao || "-";
+      const detalhes = [];
+      if (item.observacao_temporaria) {
+        detalhes.push("Temporaria");
+      }
+      if (item.observacao_cliente) {
+        detalhes.push("Cadastro");
+      }
+      if (item.whatsapp_flag === "S") {
+        detalhes.push("WhatsApp");
+      }
+      return `
+        <div class="controle-cell-stack">
+          <strong>${escapeHtml(principal)}</strong>
+          ${detalhes.length ? `<span class="subline">${escapeHtml(detalhes.join(" | "))}</span>` : ""}
+        </div>
+      `;
+    }
+
+    function montarUltimoEnvio(item) {
+      const exibicao = formatarDataHora(item.ultimo_envio_data, item.ultimo_envio_hora);
+      const historico = formatarDataHora(item.ultimo_envio_historico_data, item.ultimo_envio_historico_hora);
+      const detalhe = item.enviado_mes === "SIM"
+        ? `Mes atual | ${item.quantidade_envios_mes || 0} registro(s)`
+        : (historico !== "-" ? `Historico: ${historico}` : "Sem envio registrado");
+      return `
+        <div class="controle-cell-stack">
+          <strong>${escapeHtml(exibicao)}</strong>
+          <span class="subline">${escapeHtml(detalhe)}</span>
+        </div>
+      `;
+    }
+
+    function montarLinha(item) {
+      const codigo = String(item.codigo_cliente || "");
+      const checkboxChecked = controleSelecionados.has(codigo) ? "checked" : "";
+      const checkboxDisabled = podeSelecionar(item) ? "" : "disabled";
+      const origem = tituloOrigem(item);
+
+      return `
+        <tr class="${classeLinha(item)}">
+          <td class="checkbox-cell col-select" data-label="Selecionar">
+            <input
+              class="controle-row-checkbox"
+              type="checkbox"
+              value="${escapeHtml(codigo)}"
+              ${checkboxChecked}
+              ${checkboxDisabled}
+              aria-label="Selecionar empresa ${escapeHtml(codigo)}"
+            >
+          </td>
+          <td class="col-codigo" data-label="Codigo"><strong>${escapeHtml(codigo || "-")}</strong></td>
+          <td class="col-nome" data-label="Nome">
+            <div class="controle-cell-stack">
+              <strong>${escapeHtml(item.nome_empresa || "-")}</strong>
+              <span class="subline">${escapeHtml(item.ativo === "SIM" ? "Ativa" : `Status ${item.status_empresa || "-"}`)}</span>
+            </div>
+          </td>
+          <td class="col-observacoes" data-label="Observacoes">${montarObservacao(item)}</td>
+          <td class="col-ultimo-envio" data-label="Ultimo envio">${montarUltimoEnvio(item)}</td>
+          <td class="col-docs" data-label="Docs">${escapeHtml(item.docs || "-")}</td>
+          <td class="col-origem" data-label="Origem">
+            <div class="controle-cell-stack">
+              <span class="${pillOrigem(item)}">${escapeHtml(origem)}</span>
+              <span class="subline">${escapeHtml(item.enviado_mes === "SIM" ? "Ja controlado no mes" : "Sem controle no mes")}</span>
+            </div>
+          </td>
+          <td class="col-login" data-label="Login envio">${escapeHtml(item.login_envio || "-")}</td>
+          <td class="col-cidade" data-label="Cidade">${escapeHtml(item.cidade || "-")}</td>
+          <td class="col-contato" data-label="Contato">${escapeHtml(item.contato || "-")}</td>
+          <td class="col-email" data-label="Email contabilidade">${escapeHtml(item.email_contabilidade || "-")}</td>
+          <td class="col-codigo-interno" data-label="Codigo cliente">${escapeHtml(item.codigo_interno || "-")}</td>
+        </tr>
+      `;
+    }
+
+    function atualizarSelecaoPainel(itensVisiveis) {
+      const selecionaveis = itensVisiveis.filter((item) => podeSelecionar(item));
+      const selecionadas = selecionaveis.filter((item) => controleSelecionados.has(String(item.codigo_cliente || "")));
+      const manuaisSelecionadas = selecionadas.filter((item) => item.origem_registro === "manual").length;
+      const selectAll = document.getElementById("controle-select-all");
+      const registerButton = document.getElementById("controle-register-btn");
+      const removeButton = document.getElementById("controle-remove-btn");
+
+      selectAll.disabled = selecionaveis.length === 0;
+      selectAll.checked = selecionaveis.length > 0 && selecionadas.length === selecionaveis.length;
+      selectAll.indeterminate = selecionadas.length > 0 && selecionadas.length < selecionaveis.length;
+
+      registerButton.disabled = selecionadas.length === 0;
+      registerButton.textContent = selecionadas.length
+        ? `Registrar (${selecionadas.length})`
+        : "Registrar";
+
+      removeButton.disabled = manuaisSelecionadas === 0;
+      removeButton.textContent = manuaisSelecionadas
+        ? `Remover manual (${manuaisSelecionadas})`
+        : "Remover manual";
+
+      document.querySelector("#controle-selecao strong").textContent = String(selecionadas.length);
+    }
+
+    function itensFiltrados() {
+      const termo = String(document.getElementById("controle-search").value || "").trim().toLowerCase();
+      const somentePendentes = document.getElementById("controle-only-pending").checked;
+      const somenteManual = document.getElementById("controle-only-manual").checked;
+      const incluirInativas = document.getElementById("controle-include-inactive").checked;
+
+      return controleItens.filter((item) => {
+        if (!incluirInativas && item.ativo !== "SIM") {
+          return false;
+        }
+        if (somentePendentes && item.enviado_mes === "SIM") {
+          return false;
+        }
+        if (somenteManual && item.origem_registro !== "manual") {
+          return false;
+        }
+        if (!termo) {
+          return true;
+        }
+        const alvo = [
+          item.codigo_cliente,
+          item.nome_empresa,
+          item.cidade,
+          item.contato,
+          item.email_contabilidade,
+          item.observacao_exibicao,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return alvo.includes(termo);
+      });
+    }
+
+    function renderMetricas(totais) {
+      const totalAtivas = document.getElementById("controle-total-ativas");
+      const totalEnviadas = document.getElementById("controle-total-enviadas");
+      const totalPendentes = document.getElementById("controle-total-pendentes");
+
+      if (totalAtivas) {
+        totalAtivas.textContent = String(totais.ativas || 0);
+      }
+      if (totalEnviadas) {
+        totalEnviadas.textContent = String(totais.enviadas_mes || 0);
+      }
+      if (totalPendentes) {
+        totalPendentes.textContent = String(totais.pendentes_mes || 0);
+      }
+    }
+
+    function renderGrid() {
+      const body = document.getElementById("controle-body");
+      const resumo = document.getElementById("controle-grid-resumo");
+      const visiveis = itensFiltrados();
+
+      body.innerHTML = visiveis.length
+        ? visiveis.map(montarLinha).join("")
+        : `<tr><td colspan="12" class="empty-row">Nenhuma empresa encontrada com os filtros atuais.</td></tr>`;
+
+      const pendentesVisiveis = visiveis.filter((item) => item.enviado_mes !== "SIM").length;
+      const manuaisVisiveis = visiveis.filter((item) => item.origem_registro === "manual").length;
+      resumo.textContent = `${visiveis.length} empresa(s) na grade | ${pendentesVisiveis} pendente(s) | ${manuaisVisiveis} manual(is)`;
+
+      atualizarSelecaoPainel(visiveis);
+    }
+
+    function setFeedback(message, className = "panel-note panel-note-info") {
+      const feedback = document.getElementById("controle-feedback");
+      feedback.className = className;
+      feedback.textContent = message;
+    }
+
+    async function carregarControleEnvios() {
+      setFeedback("Carregando grade do controle de envios...", "panel-note panel-note-info");
+      const response = await fetch("/api/controle-envios", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Nao foi possivel carregar o controle de envios.");
+      }
+
+      controlePayload = data;
+      controleItens = Array.isArray(data.itens) ? data.itens : [];
+      controleSelecionados = new Set(
+        Array.from(controleSelecionados).filter((codigo) => controleItens.some((item) => String(item.codigo_cliente) === codigo))
+      );
+
+      renderMetricas(data.totais || {});
+      renderGrid();
+      document.querySelector("#controle-banco strong").textContent = data.database_path || "-";
+      document.querySelector("#controle-competencia strong").textContent = data.competencia_atual || "-";
+      document.getElementById("controle-atualizado-em").textContent = data.atualizado_em
+        ? `Atualizado em ${data.atualizado_em.replace("T", " ")}`
+        : "Atualizado agora";
+      setFeedback(
+        "Grade carregada. Use a selecao para registrar ou remover controles manuais do mes atual.",
+        "panel-note panel-note-good"
+      );
+    }
+
+    function codigosSelecionadosVisiveis() {
+      return itensFiltrados()
+        .filter((item) => controleSelecionados.has(String(item.codigo_cliente || "")))
+        .map((item) => String(item.codigo_cliente || ""));
+    }
+
+    function itensPorCodigo(codigos) {
+      const mapa = new Map(controleItens.map((item) => [String(item.codigo_cliente || ""), item]));
+      return codigos
+        .map((codigo) => mapa.get(String(codigo || "")))
+        .filter(Boolean);
+    }
+
+    function abrirModalRegistroManual(codigos) {
+      if (!codigos.length) {
+        setFeedback("Selecione pelo menos uma empresa ativa para continuar.", "panel-note panel-note-warn");
+        return;
+      }
+
+      const itens = itensPorCodigo(codigos);
+      const modal = document.getElementById("controle-docs-modal");
+      const meta = document.getElementById("controle-docs-meta");
+      const note = document.getElementById("controle-docs-note");
+      const title = document.getElementById("controle-docs-title");
+      const text = document.getElementById("controle-docs-text");
+      const confirmButton = document.getElementById("controle-docs-confirm-btn");
+
+      controleRegistroPendente = {
+        codigos: [...codigos],
+      };
+
+      document.querySelectorAll("[data-doc-option]").forEach((input) => {
+        input.checked = false;
+        input.disabled = false;
+      });
+
+      note.classList.add("hidden");
+      note.textContent = "";
+      confirmButton.disabled = false;
+      confirmButton.textContent = "Registrar";
+
+      if (itens.length === 1) {
+        const item = itens[0];
+        title.textContent = "Selecione os documentos fiscais";
+        text.textContent = `Confirme os documentos para registrar manualmente ${item.codigo_cliente || "-"} - ${item.nome_empresa || "Empresa"}.`;
+        meta.innerHTML = `
+          <span><strong>Empresa:</strong> ${escapeHtml(item.nome_empresa || "-")}</span>
+          <span><strong>Codigo:</strong> ${escapeHtml(item.codigo_cliente || "-")}</span>
+          <span><strong>Cidade:</strong> ${escapeHtml(item.cidade || "-")}</span>
+        `;
+      } else {
+        const primeiras = itens.slice(0, 3).map((item) => `${item.codigo_cliente} - ${item.nome_empresa}`);
+        const restante = itens.length > 3 ? ` + ${itens.length - 3} outra(s)` : "";
+        title.textContent = "Selecione os documentos fiscais";
+        text.textContent = `Os documentos escolhidos serao aplicados nas ${itens.length} empresas selecionadas.`;
+        meta.innerHTML = `
+          <span><strong>Empresas selecionadas:</strong> ${escapeHtml(String(itens.length))}</span>
+          <span><strong>Aplicar em:</strong> ${escapeHtml(primeiras.join(" | ") + restante)}</span>
+        `;
+      }
+
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+      document.querySelector("[data-doc-option]").focus();
+    }
+
+    function fecharModalRegistroManual(forcar = false) {
+      const modal = document.getElementById("controle-docs-modal");
+      const confirmButton = document.getElementById("controle-docs-confirm-btn");
+      if (!forcar && confirmButton.disabled) {
+        return;
+      }
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+      controleRegistroPendente = null;
+    }
+
+    function documentosSelecionadosModal() {
+      const selecionados = Array.from(document.querySelectorAll("[data-doc-option]:checked"))
+        .map((input) => String(input.value || "").trim())
+        .filter(Boolean);
+
+      if (selecionados.includes("sem_movimentacao")) {
+        return ["sem_movimentacao"];
+      }
+
+      return selecionados;
+    }
+
+    function sincronizarMarcacaoDocumentos(event) {
+      const alvo = event.target;
+      if (!alvo.matches("[data-doc-option]")) {
+        return;
+      }
+
+      const semMovimentacao = document.querySelector('[data-doc-option][value="sem_movimentacao"]');
+      const outros = Array.from(document.querySelectorAll("[data-doc-option]"))
+        .filter((input) => input.value !== "sem_movimentacao");
+
+      if (alvo.value === "sem_movimentacao" && alvo.checked) {
+        outros.forEach((input) => {
+          input.checked = false;
+        });
+        return;
+      }
+
+      if (alvo.value !== "sem_movimentacao" && alvo.checked) {
+        semMovimentacao.checked = false;
+      }
+    }
+
+    async function confirmarRegistroManualModal() {
+      const documentos = documentosSelecionadosModal();
+      const note = document.getElementById("controle-docs-note");
+      const confirmButton = document.getElementById("controle-docs-confirm-btn");
+      const codigos = Array.isArray(controleRegistroPendente?.codigos)
+        ? controleRegistroPendente.codigos
+        : [];
+
+      if (!documentos.length) {
+        note.textContent = "Selecione ao menos um documento fiscal para registrar.";
+        note.classList.remove("hidden");
+        return;
+      }
+
+      note.classList.add("hidden");
+      note.textContent = "";
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Registrando...";
+
+      try {
+        await executarAcaoManual("register", codigos, { manual_documents: documentos });
+        fecharModalRegistroManual(true);
+      } catch (error) {
+        note.textContent = error.message || "Falha ao registrar o controle manual.";
+        note.classList.remove("hidden");
+        confirmButton.disabled = false;
+        confirmButton.textContent = "Registrar";
+      }
+    }
+
+    async function executarAcaoManual(action, codigos, extraPayload = {}) {
+      if (!codigos.length) {
+        setFeedback("Selecione pelo menos uma empresa ativa para continuar.", "panel-note panel-note-warn");
+        return;
+      }
+
+      const response = await fetch("/api/manual-backup-send", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action,
+          selected_codes: codigos,
+          ...extraPayload,
+        }),
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Nao foi possivel atualizar o controle manual.");
+      }
+
+      await carregarControleEnvios();
+      setFeedback(data.message || "Controle manual atualizado.", "panel-note panel-note-good");
+    }
+
+    async function registrarSelecionadas() {
+      abrirModalRegistroManual(codigosSelecionadosVisiveis());
+    }
+
+    async function removerSelecionadas() {
+      try {
+        const codigos = codigosSelecionadosVisiveis().filter((codigo) => {
+          const item = controleItens.find((linha) => String(linha.codigo_cliente || "") === codigo);
+          return item?.origem_registro === "manual";
+        });
+        await executarAcaoManual("remove", codigos);
+      } catch (error) {
+        setFeedback(error.message || "Falha ao remover o controle manual.", "panel-note panel-note-error");
+      }
+    }
+
+    document.getElementById("controle-search").addEventListener("input", renderGrid);
+    document.getElementById("controle-only-pending").addEventListener("change", renderGrid);
+    document.getElementById("controle-only-manual").addEventListener("change", renderGrid);
+    document.getElementById("controle-include-inactive").addEventListener("change", renderGrid);
+    document.getElementById("controle-refresh-btn").addEventListener("click", async () => {
+      try {
+        await carregarControleEnvios();
+      } catch (error) {
+        setFeedback(error.message || "Falha ao atualizar a grade.", "panel-note panel-note-error");
+      }
+    });
+    document.getElementById("controle-register-btn").addEventListener("click", registrarSelecionadas);
+    document.getElementById("controle-remove-btn").addEventListener("click", removerSelecionadas);
+    document.getElementById("controle-docs-cancel-btn").addEventListener("click", () => fecharModalRegistroManual());
+    document.getElementById("controle-docs-confirm-btn").addEventListener("click", confirmarRegistroManualModal);
+    document.getElementById("controle-docs-modal").addEventListener("click", (event) => {
+      if (event.target.id === "controle-docs-modal") {
+        fecharModalRegistroManual();
+      }
+    });
+    document.querySelector(".controle-docs-options").addEventListener("change", sincronizarMarcacaoDocumentos);
+    document.getElementById("controle-select-all").addEventListener("change", (event) => {
+      const checked = Boolean(event.target.checked);
+      itensFiltrados().forEach((item) => {
+        if (!podeSelecionar(item)) {
+          return;
+        }
+        const codigo = String(item.codigo_cliente || "");
+        if (checked) {
+          controleSelecionados.add(codigo);
+        } else {
+          controleSelecionados.delete(codigo);
+        }
+      });
+      renderGrid();
+    });
+
+    document.getElementById("controle-body").addEventListener("change", (event) => {
+      if (!event.target.classList.contains("controle-row-checkbox")) {
+        return;
+      }
+      const codigo = String(event.target.value || "");
+      if (event.target.checked) {
+        controleSelecionados.add(codigo);
+      } else {
+        controleSelecionados.delete(codigo);
+      }
+      renderGrid();
+    });
+
+    carregarControleEnvios().catch((error) => {
+      setFeedback(error.message || "Falha ao carregar a tela de controle de envios.", "panel-note panel-note-error");
+      document.getElementById("controle-body").innerHTML = `<tr><td colspan="12" class="empty-row">Nao foi possivel carregar os dados.</td></tr>`;
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        fecharModalRegistroManual();
+      }
+    });
+  </script>
+</body>
+</html>
